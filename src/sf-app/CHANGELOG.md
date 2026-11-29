@@ -2,16 +2,19 @@
 
 All notable changes to PyAMS will be documented in this file.
 
-## [0.7.0] - Unreleased
+## [0.7.0] - 2026-11-27
 
 ### Added
+- Probes in the live simulation: the probe shows the changing value of its signal (`R1.I=2.1mA`; a digital signal shows 0 or 1); the box keeps the widest size reached so it does not jump. The signals of the probes are added to the outputs of the live session; when the simulation stops the probe returns to its previous text. New file `media/live/liveProbe.js`.
 - Probe `OP ▶` (function `opAnalysis`): runs the DC operating point of the circuit and writes the value of the signal of every probe in it (for example `R1.I=215.1µA` or `Out1=5.2V`). The OP dialog and the Python script accept the list of the signals to report.
 - Own popup menu of the schematic (right mouse button): `Cut`, `Copy` and `Paste` (enabled or disabled according to the selection and to the clipboard) and `Rotate`, `Flip Vertical` and `Flip Horizontal` (only when a single symbol is selected). It replaces the menu of VS Code on the schematic; dialogs and panels no longer show any menu (text boxes keep the native one).
 
 ### Changed
+- **Copy / paste** — pasted items now follow the mouse pointer, snapped to the grid, until you click to place them (Esc / right-click cancels); without a pointer, repeated pastes are offset by 10, 20, 30… so they no longer pile up. Pasted symbols, wires and texts are always placed on the grid (multiples of 5), even when the copied items were off-grid. A pasted symbol whose reference already exists gets the next free reference (e.g. R1 → R3).
 - New look of the probe: a dark rounded box with a slate border and the value in a monospace font (green for a voltage, amber for a current); the dashed line to the signal is now very thin. Probes of old files take the new look.
 
 ### Fixed
+- Moving, rotating or flipping a symbol no longer detaches a wire that is joined to the middle of the wire attached to the symbol's pin (T junction, e.g. the amplifier input wire on a capacitor); the junction wire now follows the re-routed wire.
 - Probe: `Select signal` opened a dialog filled with a fixed example circuit and did nothing with the choice. It now lists the signals of the real circuit, writes the name of the chosen signal in the probe and joins the probe with a dashed line to the place of the signal (the wire, or the part; red for a current). The missing function `parseSignal` was added and `getPosRef` no longer fails on a wire without a straight segment.
 - Rotate, `Flip Vertical` and `Flip Horizontal` (toolbar, shortcuts and popup menu) detached the wires from the pins of the part: the wire ends now follow the pins, with the same routing as when the part is dragged.
 - The `Select Model` dialog (`Model.name`) stayed on `Loading models...` and then showed no model when the opened folder was very large (for example a whole drive): the search of the project models walked every folder, with no limit, until the 30 s time-out, and the library models were lost with it. The search of the project folder is now limited (depth 8, 20000 folders, 8 s, files up to 1 MB) and never enters a Python installation, a virtual environment or a folder of installed packages, so the library models always appear.

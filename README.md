@@ -11,7 +11,7 @@ PyAMS: Python for Analog and Mixed Signals
 <p align="center">
  
  <a href="#News">
-    <img src="https://img.shields.io/badge/Version-0.6.0-blue" alt="v0.6.0">
+    <img src="https://img.shields.io/badge/Version-0.7.0-blue" alt="v0.7.0">
  </a>
   <a href="#Installation">
       <img src="https://img.shields.io/badge/Python->=3-blue" alt="Python 3+">
@@ -49,7 +49,23 @@ Both use the same `pyams` library and the same models, so a model written for on
 
 ## News
 
-**v0.6.0 (Current)2026/11/25**
+**v0.7.0 (Current) 29/11/2026**
+
+### Added
+- **Probes with live values and operating point:** during the live simulation a probe shows the changing value of its signal (`R1.I=2.1mA`, or 0/1 for a digital signal). The new `OP ▶` button of the probe runs the DC operating point and writes the value of every probe (`R1.I=215.1µA`, `Out1=5.2V`).
+- **Popup menu of the schematic:** right-click gives `Cut`, `Copy`, `Paste` (enabled or disabled according to the selection and the clipboard) and, with a single symbol selected, `Rotate`, `Flip Vertical` and `Flip Horizontal`.
+
+### Changed
+- **Copy / Paste:** the pasted items follow the mouse pointer on the grid until you click (Esc or right-click cancels). Pasted items are always placed on the grid (multiples of 5), and a pasted symbol whose reference already exists gets the next free one (R1 → R3).
+- **New probe look:** dark rounded box with the value in monospace (green for voltage, amber for current) and a very thin dashed line to the signal.
+
+### Fixed
+- **Wires follow symbols:** rotating, flipping or moving a symbol no longer detaches its wires, including wires joined to the middle of another wire.
+- **Probe `Select signal`:** lists the signals of your real circuit and joins the probe to the signal with a dashed line.
+- **`Select Model` dialog:** no longer stays on *Loading models…* when the opened folder is very large.
+
+
+**v0.6.0**
 
 ### Added
 - **Digital design and logic waveforms:** a logic waveform viewer in the Time Domain analysis (digital signals shown from the `Y axe outputs`), a new `Digital` symbol category (clock, gates NOT / AND / OR / NAND / NOR / XOR / XNOR, 3-input gates, latches, flip-flops, counter, registers, shift register, LFSR, multiplexers, adders...) and the models `AND3`, `OR3`, `NAND3`, `NOR3`.

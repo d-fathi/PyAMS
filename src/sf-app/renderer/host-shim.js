@@ -27,6 +27,11 @@
     };
 
     window.acquireVsCodeApi = function () { return api; };
+    // The dialogs of the editor choose their colours (code highlighting, ...) from the theme class that VS Code
+    // puts on <body>: PyAMS uses the light theme on its cream background.
+    function setThemeClass() { if (document.body) document.body.classList.add('vscode-light'); }
+    if (document.body) setThemeClass(); else document.addEventListener('DOMContentLoaded', setThemeClass);
+
 
     if (host) {
         host.onMessage(function (msg) {

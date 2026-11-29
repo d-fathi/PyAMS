@@ -12,3 +12,74 @@ html, body {
     height: 100%;
     position: relative;
 }
+
+/* The popup menu of the schematic (media/cad/contextMenu.js) reads the colours of VS Code: use the PyAMS palette */
+:root {
+    --vscode-menu-background: #fffaf0;
+    --vscode-menu-foreground: #42290e;
+    --vscode-menu-border: #cdb283;
+    --vscode-menu-selectionBackground: #f5e7c3;
+    --vscode-menu-selectionForeground: #42290e;
+    --vscode-menu-separatorBackground: #e6d3a6;
+    --vscode-widget-shadow: rgba(66, 41, 14, .3);
+    --vscode-font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
+}
+
+/* ===== Dialogs and panels: background in the colours of the PyAMS logo (cream / brown) ===== */
+:root {
+    --pyams-dialog-bg: #fdedbf;        /* cream of the logo */
+    --pyams-dialog-bg-alt: #f5e0a8;    /* title bars, hover rows */
+    --pyams-dialog-bg-field: #fff8e3;  /* inputs and lists */
+    --pyams-dialog-ink: #42290e;       /* brown of the logo */
+    --pyams-dialog-line: #cdb283;
+
+    --vscode-editor-background: var(--pyams-dialog-bg);
+    --vscode-editorWidget-background: var(--pyams-dialog-bg);
+    --vscode-sideBar-background: var(--pyams-dialog-bg);
+    --vscode-titleBar-activeBackground: var(--pyams-dialog-bg-alt);
+    --vscode-titleBar-activeForeground: var(--pyams-dialog-ink);
+    --vscode-editor-inactiveSelectionBackground: var(--pyams-dialog-bg-alt);
+    --vscode-list-hoverBackground: var(--pyams-dialog-bg-alt);
+    --vscode-editor-lineHighlightBackground: rgba(66, 41, 14, .08);
+    --vscode-input-background: var(--pyams-dialog-bg-field);
+    --vscode-input-foreground: var(--pyams-dialog-ink);
+    --vscode-input-border: var(--pyams-dialog-line);
+    --vscode-dropdown-background: var(--pyams-dialog-bg-field);
+    --vscode-dropdown-foreground: var(--pyams-dialog-ink);
+    --vscode-editor-foreground: var(--pyams-dialog-ink);
+    --vscode-icon-foreground: #7a5a12;
+    --vscode-descriptionForeground: #7a6334;
+    --vscode-panel-border: var(--pyams-dialog-line);
+    --vscode-editorWidget-border: var(--pyams-dialog-line);
+    --vscode-button-secondaryBackground: var(--pyams-dialog-bg-alt);
+    --vscode-button-secondaryHoverBackground: #ecd28d;
+    --vscode-button-secondaryForeground: var(--pyams-dialog-ink);
+    --vscode-scrollbarSlider-background: var(--pyams-dialog-bg-alt);
+    --vscode-scrollbarSlider-hoverBackground: var(--pyams-dialog-line);
+    --vscode-scrollbarSlider-activeBackground: #b99a5e;
+}
+
+/* status bar and secondary buttons of the dialogs */
+:root {
+    --vscode-statusBar-background: #42290e;
+    --vscode-statusBar-border: #42290e;
+    --vscode-statusBar-foreground: #fdedbf;
+}
+.ced-btn:not(.ced-btn-primary):not(:disabled) {
+    background: var(--pyams-dialog-bg-alt);
+    color: var(--pyams-dialog-ink);
+    border-color: var(--pyams-dialog-line);
+}
+.ced-btn:not(.ced-btn-primary):hover:not(:disabled) { background: #ecd28d; }
+
+/* Live Simulation panel: dark text on cream, readable buttons and switch */
+:root { --vscode-editorWidget-foreground: #42290e; --vscode-foreground: #42290e; }
+#livePanel { color: #42290e; background: #fdedbf; }
+#livePanel .lp-btn { background: #f5e0a8; border-color: #cdb283; color: #42290e; opacity: 1; }
+#livePanel .lp-btn:disabled { opacity: .5; }
+#livePanel .lp-btn:hover:not(:disabled) { background: #ecd28d; }
+#livePanel .lp-btn.on { background: #166534; border-color: #22c55e; color: #fff; }
+#livePanel .lp-sec { opacity: 1; }
+#livePanel .lp-empty, #livePanel .lp-note { opacity: .85; }
+#livePanel .lp-switch { opacity: 1; }
+#livePanel .lp-switch i { background: #b89a5a; }

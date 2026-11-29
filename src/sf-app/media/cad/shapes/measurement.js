@@ -136,6 +136,8 @@ function structProbe(elem) {
     var L = PROBE_LOOK;
     var line = elem.childNodes[0], box = elem.childNodes[1], text = elem.childNodes[2];
     var color = (elem.getAttribute('type') == 'current') ? L.current : L.voltage;
+    // during the live simulation (see liveProbe.js) the box does not shrink while the value changes
+    var lv = (typeof liveProbe !== 'undefined' && liveProbe.owns(elem)) ? elem._live : null;
 
     // the text, measured at the origin
     text.style.fill = color;
@@ -146,6 +148,7 @@ function structProbe(elem) {
     var bbox = text.getBBox();
     var w = Math.ceil(bbox.width) + 2 * L.padX;
     var h = Math.ceil(bbox.height) + 2 * L.padY;
+    if (lv) { w = Math.max(w, lv.minW || 0); lv.minW = w; }      // the box does not shrink while the value changes
     text.setAttribute("x", L.padX);
     text.setAttribute("y", L.padY - bbox.y);          // bbox.y < 0: the ascent above the baseline
 
@@ -154,8 +157,9 @@ function structProbe(elem) {
     box.setAttribute("y", 0);
     box.setAttribute("width", w);
     box.setAttribute("height", h);
-    box.setAttribute("rx", Math.round(h * 0.35));
-    box.setAttribute("ry", Math.round(h * 0.35));
+    var r = Math.round(h * 0.35);
+    box.setAttribute("rx", r);
+    box.setAttribute("ry", r);
     box.style.fill = L.box;
     box.style.stroke = L.border;
     box.style.strokeWidth = L.borderWidth + 'px';
@@ -171,6 +175,12 @@ function structProbe(elem) {
     line.style.strokeWidth = L.lineWidth + 'px';
     line.style["stroke-dasharray"] = L.dash;
     line.style.fill = "none";
+
+    // a wave left by an older version in a saved file is removed
+    ['.probeWave', '.probeDot', '.probeZero'].forEach(function (c) {
+        var old = elem.querySelector(c);
+        if (old) elem.removeChild(old);
+    });
 
     elem.setAttribute("width", w);
     elem.setAttribute("height", h);

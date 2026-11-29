@@ -19,7 +19,42 @@
 
 ## What’s New 
 
-**v0.5.0 (Current)**
+**v0.7.0 (Current)**
+
+### Added
+- **Probes with live values and operating point:** during the live simulation a probe shows the changing value of its signal (`R1.I=2.1mA`, or 0/1 for a digital signal). The new `OP ▶` button of the probe runs the DC operating point and writes the value of every probe (`R1.I=215.1µA`, `Out1=5.2V`).
+- **Popup menu of the schematic:** right-click gives `Cut`, `Copy`, `Paste` (enabled or disabled according to the selection and the clipboard) and, with a single symbol selected, `Rotate`, `Flip Vertical` and `Flip Horizontal`.
+
+### Changed
+- **Copy / Paste:** the pasted items follow the mouse pointer on the grid until you click (Esc or right-click cancels). Pasted items are always placed on the grid (multiples of 5), and a pasted symbol whose reference already exists gets the next free one (R1 → R3).
+- **New probe look:** dark rounded box with the value in monospace (green for voltage, amber for current) and a very thin dashed line to the signal.
+
+### Fixed
+- **Wires follow symbols:** rotating, flipping or moving a symbol no longer detaches its wires, including wires joined to the middle of another wire.
+- **Probe `Select signal`:** lists the signals of your real circuit and joins the probe to the signal with a dashed line.
+- **`Select Model` dialog:** no longer stays on *Loading models…* when the opened folder is very large.
+
+**v0.6.0**
+
+### Added
+- **Digital design and logic waveforms:** a logic waveform viewer in the Time Domain analysis (digital signals shown from the `Y axe outputs`), a new `Digital` symbol category (clock, gates NOT / AND / OR / NAND / NOR / XOR / XNOR, 3-input gates, latches, flip-flops, counter, registers, shift register, LFSR, multiplexers, adders...) and the models `AND3`, `OR3`, `NAND3`, `NOR3`.
+- **Buses:** a wire or pin named `D[0:7]` is a bus of 8 lines. Drawing, width check between pins and wires, and the generated netlist (list of nodes) are supported.
+- **Mixed-signal converters:** `ADC` / `DAC` symbols and the models `ADC_analog`, `DAC_analog`, `ADC_clocked`, `DAC_clocked`, with an 8-bit ADC, bus and DAC demo.
+- **New symbols:** Timer 555, Comparator, and LEDs (Red, Green, Blue, Yellow) with the `LED` model.
+- **Symbol editor:** new *Closed path* tool (filled polygon with curved segments).
+- **Wire name label:** *Show name* option in the wire properties.
+- **New demos:** astable 555, comparator with hysteresis, relaxation oscillator, Hartley and Colpitts oscillators, logic gates with switches and LEDs (live), 8-bit ADC and DAC with a bus.
+
+### Changed
+- **Panels:** *List of elements* and *Live simulation* open at the top left like *Symbols library*; Properties stays on the right. Better panel widths, and the symbols library height follows the window.
+- **Live simulation:** *Step* and *Speed* are saved in the circuit file.
+
+### Fixed
+- **Copy / Cut / Paste:** the context-menu items now work, and copying inside a text box (dialogs, Explorer rename) no longer copies the circuit.
+- **Selection box and pin names:** the box of parts containing arcs (XOR, XNOR) and its margins are symmetric; pin names are placed correctly.
+- **Junction dots** follow the z-order of the wires.
+
+**v0.5.0**
 
 ### Added
 - **Switches and relays:** manual switches (SPST, SPDT), voltage- and current-controlled switches (`Switch`, `SwitchV`, `SwitchI`) and relays (SPST, SPDT) with their symbols and models. The switch widgets have a *Line width* property.
@@ -77,8 +112,8 @@
 
 ## Key Features
 - **Graphical Schematic Designer:** Intuitive interface for drawing and designing circuit schematics.
-- **Advanced Simulation Engine:** Powered by **pyams.lib** for accurate analog and mixed-signal circuit simulations (DC, AC, Transient).
-- **Interactive Waveform Viewer:** Visualize and analyze simulation results with an interactive graph viewer, featuring PNG export capabilities.
+- **Advanced Simulation Engine:** Powered by **pyams.lib** for accurate analog and mixed-signal circuit simulations (DC, AC, Transient, digital and mixed-signal).
+- **Interactive Waveform Viewer:** Visualize and analyze simulation results with an interactive graph viewer, featuring PNG export capabilities and a logic waveform viewer for digital signals.
 - **Extensive Component Library:** Includes a wide range of **pyams.models**  (BJT, MOSFET, JFET, Diodes, OP-AMPs, and more).
 - **Cross-Platform:** Built with ElectronJS, offering a seamless experience on Windows and Linux.
 
