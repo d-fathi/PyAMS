@@ -45,7 +45,7 @@ function handleClipboardCommand(msg) {
     } else if (typeof drawing !== 'undefined') {
         if (msg.type === 'execCopy') drawing.copy();
         else if (msg.type === 'execCut') drawing.cut();
-        else drawing.paste(msg.data);
+        else if (msg.data) drawing.paste(msg.data);
     }
 }
 

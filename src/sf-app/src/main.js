@@ -590,6 +590,14 @@ async function handleMessage(doc, message) {
             clipboard.writeText(String(message.data == null ? '' : message.data));
             break;
 
+        case 'queryClipboard':
+            // the popup menu of the schematic asks for the clipboard text (to enable or disable Paste)
+            send(doc, { type: 'clipboardText', data: clipboard.readText() });
+            break;
+
+        case 'webviewFocus':
+            break;
+
         case 'saveCsv': {
             try {
                 const base = safeFileBase(message.name, 'plot');

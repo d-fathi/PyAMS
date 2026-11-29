@@ -1,7 +1,7 @@
 {
   "name": "pyams-software",
   "productName": "PyAMS",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "PyAMS - Python for Analog and Mixed Signals: schematic capture, symbol design and circuit simulation",
   "author": {
     "name": "PyAMS",
@@ -73,14 +73,14 @@
         "ext": "dcs",
         "name": "PyAMS Circuit",
         "description": "PyAMS DCS Circuit",
-        "icon": "build/icon.ico",
+        "icon": "build/dcs.ico",
         "role": "Editor"
       },
       {
         "ext": "sym",
         "name": "PyAMS Symbol",
         "description": "PyAMS Symbol File",
-        "icon": "build/icon.ico",
+        "icon": "build/sym.ico",
         "role": "Editor"
       }
     ],

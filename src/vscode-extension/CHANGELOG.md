@@ -2,7 +2,7 @@
 
 All notable changes to PyAMS will be documented in this file.
 
-## [0.7.0] - Unreleased
+## [0.7.0] - 2026-11-27
 
 ### Added
 - Probes in the live simulation: the probe shows the changing value of its signal (`R1.I=2.1mA`; a digital signal shows 0 or 1); the box keeps the widest size reached so it does not jump. The signals of the probes are added to the outputs of the live session; when the simulation stops the probe returns to its previous text. New file `media/live/liveProbe.js`.
