@@ -1,6 +1,7 @@
 const vscode = require('vscode');
 const SymbolsSync = require('./symbolsSync');
 const LibrarySync = require('./librarySync');
+const ModelOpen = require('./modelOpen');
 const fs = require('fs');
 const path = require('path');
 
@@ -172,6 +173,17 @@ case 'ready':
                 // the popup menu of the schematic asks for the clipboard text (to enable / disable Paste)
                 case 'queryClipboard':
                     webviewPanel.webview.postMessage({ type: 'clipboardText', data: await vscode.env.clipboard.readText() });
+                    break;
+
+                // popup menu of the schematic: open the Python file of the model of the selected symbol
+                // in an editor beside the schematic
+                case 'openModelFile':
+                    try {
+                        await ModelOpen.openModel(vscode, this.context.extensionPath,
+                            { name: message.name, file: message.file, dir: message.dir });
+                    } catch (err) {
+                        vscode.window.showErrorMessage('PyAMS: cannot open the model: ' + (err && err.message ? err.message : err));
+                    }
                     break;
 
                 // The keyboard focus left the editor (e.g. to a text box of the Explorer) or came back:

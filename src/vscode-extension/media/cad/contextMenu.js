@@ -2,8 +2,8 @@
 #--------------------------------------------------------------------------------------------------
 Name:        contextMenu.js
 Description: Popup menu of the schematic (right mouse button): Cut / Copy / Paste (enabled or disabled
-             according to the selection and the clipboard) and Rotate, Flip Vertical and Flip Horizontal (only when a
-             single symbol is selected). The menu is shown on the schematic only; dialogs and panels keep no menu.
+             according to the selection and the clipboard) and Rotate, Flip Vertical, Flip Horizontal and Open Python Model (only when a
+             single symbol is selected; the last one is enabled when the symbol has a Python model). The menu is shown on the schematic only; dialogs and panels keep no menu.
 #---------------------------------------------------------------------------------------------------
 */
 (function () {
@@ -40,6 +40,16 @@ Description: Popup menu of the schematic (right mouse button): Cut / Copy / Past
             return !!drawing.selectPart && drawing.shapes.lsg.elms.length <= 1 && !!drawing.resize.setElement;
         } catch (e) { return false; }
     }
+    // the model { name, file, dir } of the selected symbol, or null when it has no Python model
+    function partModel() {
+        try {
+            var g = drawing.resize.setElement;
+            var s = g && g.firstChild && g.firstChild.getAttribute('symbol');
+            var m = s ? JSON.parse(s).model : null;
+            if (!m || !m.file || m.file === 'None') return null;
+            return { name: m.name, file: m.file, dir: m.dir };
+        } catch (e) { return null; }
+    }
     function canPaste() {
         try {
             var d = JSON.parse(clipText);
@@ -72,6 +82,10 @@ Description: Popup menu of the schematic (right mouse button): Cut / Copy / Past
             else if (cmd === 'rotate') rotatePart();
             else if (cmd === 'flipv') flipVerticallyPart();
             else if (cmd === 'fliph') flipHorizontalPart();
+            else if (cmd === 'openmodel') {
+                var m = partModel();
+                if (m && typeof vscode !== 'undefined') vscode.postMessage({ type: 'openModelFile', name: m.name, file: m.file, dir: m.dir });
+            }
         } catch (err) { console.log('context menu: ' + err.message); }
     }
 
@@ -82,7 +96,8 @@ Description: Popup menu of the schematic (right mouse button): Cut / Copy / Past
         var html = item('cut', 'Cut', 'Ctrl+X', sel) + item('copy', 'Copy', 'Ctrl+C', sel) +
                    item('paste', 'Paste', 'Ctrl+V', canPaste());
         if (singlePart()) html += '<div class="sep"></div>' + item('rotate', 'Rotate', 'Shift+R', true) +
-                item('flipv', 'Flip Vertical', 'Shift+V', true) + item('fliph', 'Flip Horizontal', 'Shift+H', true);
+                item('flipv', 'Flip Vertical', 'Shift+V', true) + item('fliph', 'Flip Horizontal', 'Shift+H', true) +
+                '<div class="sep"></div>' + item('openmodel', 'Open Python Model', '', !!partModel());
         menu = document.createElement('div');
         menu.id = 'pyamsCtx';
         menu.innerHTML = html;
