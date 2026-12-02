@@ -1,0 +1,8 @@
+{
+    "python.analysis.extraPaths": [
+        "d:\\project\\PyAMS"
+    ],
+    "python.autoComplete.extraPaths": [
+        "d:\\project\\PyAMS"
+    ]
+}
