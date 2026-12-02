@@ -2,6 +2,16 @@
 
 All notable changes to PyAMS will be documented in this file.
 
+## [0.8.0] - Unreleased
+
+### Added
+- New demo `Chua's Circuit with Op-amps.dcs`: Chua's double-scroll chaotic oscillator, with the nonlinear resistor (Chua's diode) built from two op-amps.
+- New demo `555 Monostable.dcs`: 555 timer one-shot, pulse width T = R C ln 3, with a trapezoid trigger source and the equations of the note written in KaTeX.
+
+### Changed
+- LED symbols (Red, Green, Blue, Yellow) now glow while current flows: when the LED is lit in the live simulation, the triangle and the two light arrows get a two-layer soft halo in the colour of the LED; it is off when the LED is off. `Logic Gates with Switches and LEDs.dcs` is updated with the new symbols.
+- Symbol editor: a live polygon has the new properties `Glow when lit` and `Glow size` (0-10), and the polylines, polygons, rectangles and ellipses of the symbol have `Glow with live shape`, so any symbol can glow with its live polygon (attributes `wglow` and `wglowsize`).
+
 ## [0.7.0] - 2026-11-27
 
 ### Added
