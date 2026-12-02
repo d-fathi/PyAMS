@@ -385,7 +385,42 @@ var liveWidget = (function () {
     // a polygon used as a live segment: only its colour changes (on / off)
     function paintPoly(g) {
         var c = getCfg(g), v = g.__rt ? g.__rt.v : c.value;
-        g.style.fill = isLit(c, v) ? c.onColor : c.offColor;
+        var lit = isLit(c, v);
+        g.style.fill = lit ? c.onColor : c.offColor;
+        // glow: a symbol marks the live polygon, and the other shapes of the same symbol (the light
+        // arrows of a LED), with wglow="1"; they get a two-layer halo in the on colour only while
+        // the segment is lit.  wglowsize = radius of the outer halo (0 = none).
+        var glow = (lit && g.hasAttribute('wglow')) ? glowFilter(g, c.onColor) : '';
+        if (g.hasAttribute('wglow') || g.__glow) { g.style.filter = glow; g.__glow = !!glow; }
+        glowShapes(g).forEach(function (e) { e.style.filter = glow; });
+    }
+    // the filter of the halo of a live polygon (two layers: one close and strong, one wide and soft)
+    function glowFilter(g, col) {
+        var s = parseFloat(g.getAttribute('wglowsize')); if (!isFinite(s)) s = 4;
+        if (s <= 0) return '';
+        return 'drop-shadow(0 0 ' + (s * 0.375) + 'px ' + col + ') drop-shadow(0 0 ' + s + 'px ' + col + ')';
+    }
+    // the shapes of the symbol that glow with the live polygon g (not the other live polygons)
+    function glowShapes(g) {
+        var out = [], all = g.parentNode ? g.parentNode.querySelectorAll('[wglow]') : [];
+        for (var i = 0; i < all.length; i++) if (all[i] !== g && !all[i].hasAttribute('wlive')) out.push(all[i]);
+        return out;
+    }
+    // properties panel: "Glow with live shape" of a normal shape (polyline, polygon, rectangle, ellipse)
+    function glowRow(el) {
+        return { label: 'Glow with live shape', type: 'dropdown', options: ['No', 'Yes'], value: el.hasAttribute('wglow') ? 'Yes' : 'No' };
+    }
+    function glowRead(el, rows) {
+        var r = null; for (var i = 0; i < rows.length; i++) if (rows[i].label === 'Glow with live shape') r = rows[i];
+        if (!r) return;
+        if (r.value === 'Yes') el.setAttribute('wglow', '1');
+        else { el.removeAttribute('wglow'); el.style.filter = ''; }
+        glowRefresh(el);
+    }
+    // repaint the live polygons of the symbol so that the preview shows the change at once
+    function glowRefresh(el) {
+        var lives = el.parentNode ? el.parentNode.querySelectorAll('[wlive]') : [];
+        for (var i = 0; i < lives.length; i++) if (isPoly(lives[i])) paintPoly(lives[i]);
     }
     // turn a normal polygon into a live segment (and back)
     function makeLive(g) {
@@ -516,7 +551,8 @@ var liveWidget = (function () {
     }
 
     return { isInputType: isInputType, getBinding: getBinding, bindingFits: bindingFits, TYPES: TYPES, ORDER: ORDER, defaultCfg: defaultCfg, getType: getType, getCfg: getCfg, setCfg: setCfg,
-             redraw: redraw, initAll: initAll, makeLive: makeLive, makeNormal: makeNormal, isPoly: isPoly, toLogical: toLogical, sliderFraction: sliderFraction, knobFraction: knobFraction, applyOp: applyOp, setLogicalSize: setLogicalSize, create: create, cleanRef: cleanRef, uniqueRef: uniqueRef, newRef: newRef, isAutoRef: isAutoRef };
+             redraw: redraw, initAll: initAll, makeLive: makeLive, makeNormal: makeNormal, isPoly: isPoly,
+             glowRow: glowRow, glowRead: glowRead, glowRefresh: glowRefresh, toLogical: toLogical, sliderFraction: sliderFraction, knobFraction: knobFraction, applyOp: applyOp, setLogicalSize: setLogicalSize, create: create, cleanRef: cleanRef, uniqueRef: uniqueRef, newRef: newRef, isAutoRef: isAutoRef };
 })();
 
 // ---------------------------------------------------------------------------------------------
@@ -963,7 +999,9 @@ function liveSegmentSections(el) {
         { label: 'Off color', type: 'color', value: c.offColor, color: c.offColor },
         { label: 'Threshold', type: 'number', value: c.threshold },
         { label: 'Active when', type: 'dropdown', options: ['High (value >= threshold)', 'Low (value < threshold)'], value: c.activeLow ? 'Low (value < threshold)' : 'High (value >= threshold)' },
-        { label: 'Preview value', type: 'number', value: c.value }
+        { label: 'Preview value', type: 'number', value: c.value },
+        { label: 'Glow when lit', type: 'dropdown', options: ['No', 'Yes'], value: el.hasAttribute('wglow') ? 'Yes' : 'No' },
+        { label: 'Glow size', type: 'number', value: (isFinite(parseFloat(el.getAttribute('wglowsize'))) ? parseFloat(el.getAttribute('wglowsize')) : 4) }
     ] };
     var bind = liveWidgetBindingSection(el, 'polyseg', c, function () { if (mtable.select === el && mtable.type === 'polygon') polygonSelect(); });
     [live, bind].forEach(function (sec) {
@@ -981,6 +1019,13 @@ function liveSegmentModified(el, live, bind) {
     el.setAttribute('wref', u);
     c.onColor = live.rows[1].color || live.rows[1].value; c.offColor = live.rows[2].color || live.rows[2].value;
     c.threshold = f(live.rows[3].value, 0.5); c.activeLow = /^Low/.test(live.rows[4].value); c.value = f(live.rows[5].value, 0);
+    // glow of the polygon and of the shapes marked "Glow with live shape"
+    if (live.rows[6]) {
+        if (live.rows[6].value === 'Yes') el.setAttribute('wglow', '1');
+        else { el.removeAttribute('wglow'); el.style.filter = ''; }
+        var gs = Math.max(0, Math.min(10, f(live.rows[7] && live.rows[7].value, 4)));
+        el.setAttribute('wglowsize', gs);
+    }
     if (liveWidgetApplyBinding(el, bind, c, false)) rebuild = true;
     W.setCfg(el, c);
     W.redraw(el);
