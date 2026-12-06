@@ -2,11 +2,12 @@
 
 All notable changes to PyAMS will be documented in this file.
 
-## [0.8.0] - Unreleased
+## [0.8.0] - 2026-12-02
 
 ### Added
 - Popup menu of the schematic: `Open Python Model` (with one symbol selected) opens the Python file of the model of the symbol, editable, in an editor beside the schematic, on the line of its `class`. It is disabled when the symbol has no Python model. Library models are found in `pyams/models`, project models in the opened folders.
 - New demo `Chua's Circuit with Op-amps.dcs`: Chua's double-scroll chaotic oscillator, with the nonlinear resistor (Chua's diode) built from two op-amps.
+- New demo `UJT Relaxation Oscillator.dcs`: UJT relaxation oscillator (sawtooth on the emitter, pulses on B1 and B2) using the `Semiconductor/UJT.sym` symbol.
 - New demo `555 Monostable.dcs`: 555 timer one-shot, pulse width T = R C ln 3, with a trapezoid trigger source and the equations of the note written in KaTeX.
 
 ### Changed

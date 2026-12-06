@@ -19,7 +19,17 @@
 
 ## What’s New 
 
-**v0.7.0 (Current)**
+**v0.8.0 (Current)**
+
+### Added
+- **Open Python Model:** right-click a symbol and choose `Open Python Model` to open the Python file of its model (library or project) in an editor beside the schematic, on the line of its `class`.
+- **LED glow:** the Red, Green, Blue and Yellow LEDs now glow while current flows (a soft halo on the triangle and the light arrows, in the colour of the LED). The glow can be added to any symbol in the symbol editor: `Glow when lit` and `Glow size` on a live polygon, `Glow with live shape` on the other shapes.
+- **New demos:** `Chua's Circuit with Op-amps` (double-scroll chaotic oscillator), `555 Monostable` (one-shot, T = R C ln 3) and `UJT Relaxation Oscillator`. Their notes write the equations with KaTeX.
+
+### Changed
+- `Logic Gates with Switches and LEDs` uses the new glowing LEDs.
+
+**v0.7.0**
 
 ### Added
 - **Probes with live values and operating point:** during the live simulation a probe shows the changing value of its signal (`R1.I=2.1mA`, or 0/1 for a digital signal). The new `OP ▶` button of the probe runs the DC operating point and writes the value of every probe (`R1.I=215.1µA`, `Out1=5.2V`).
