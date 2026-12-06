@@ -127,6 +127,7 @@ function rectSelect() {
                     { label: "Pos.y", type: "number", value: parseInt(mtable.select.getAttribute("y")) },
                     { label: "Stroke", type: "color", value: rgb2hex(mtable.select.style.stroke), color: rgb2hex(mtable.select.style.stroke) },
                     { label: "Fill", type: "color", value: rgb2hex(mtable.select.style.fill), color: rgb2hex(mtable.select.style.fill) },
+                    liveWidget.glowRow(mtable.select),
                     { label: "Style", type: "Button", value: 'CSS Code', setClick:'openEditCSS' }
                 ]
             }
@@ -148,6 +149,7 @@ function modifiedRect() {
     rect.setAttribute("y", propertiesData.sections[0].rows[3].value);
     rect.style.stroke = propertiesData.sections[0].rows[4].color;
     rect.style.fill = propertiesData.sections[0].rows[5].color;
+    liveWidget.glowRead(rect, propertiesData.sections[0].rows);
     deleteEllipseMS(mtable.resize);
     mtable.resize.updateSlect();
 }
@@ -169,6 +171,7 @@ function ellipseSelect() {
                     { label: "Pos.y", type: "number", value: parseInt(mtable.select.getAttribute("cy")) },
                     { label: "Stroke", type: "color", value: rgb2hex(mtable.select.style.stroke), color: rgb2hex(mtable.select.style.stroke) },
                     { label: "Fill", type: "color", value: rgb2hex(mtable.select.style.fill), color: rgb2hex(mtable.select.style.fill) },
+                    liveWidget.glowRow(mtable.select),
                     { label: "Style", type: "Button", value: 'CSS Code', setClick:'openEditCSS' }
                 ]
             }
@@ -189,6 +192,7 @@ function modifiedEllipse() {
     ellipse.setAttribute("cy", propertiesData.sections[0].rows[3].value);
     ellipse.style.stroke = propertiesData.sections[0].rows[4].color;
     ellipse.style.fill = propertiesData.sections[0].rows[5].color;
+    liveWidget.glowRead(ellipse, propertiesData.sections[0].rows);
    // ellipse.style.fillOpacity = propertiesData.sections[0].rows[5].opacity;
     deleteEllipseMS(mtable.resize);
     mtable.resize.updateSlect();
@@ -249,6 +253,7 @@ function polylineSelect() {
                 showReset: true,
                 rows: [
                     { label: "Stroke", type: "color", value: rgb2hex(mtable.select.style.stroke), color: rgb2hex(mtable.select.style.stroke) },
+                    liveWidget.glowRow(mtable.select),
                     { label: "Style", type: "Button", value: 'CSS Code', setClick:'openEditCSS' }
                 ]
             }
@@ -262,6 +267,7 @@ function polylineSelect() {
 
 function polylineModified() {
     mtable.select.style.stroke = propertiesData.sections[0].rows[0].color;
+    liveWidget.glowRead(mtable.select, propertiesData.sections[0].rows);
     if (typeof modifiedEvent === 'function') modifiedEvent();
     deleteEllipseMS(mtable.resize);
     mtable.resize.updateSlect();
@@ -274,6 +280,7 @@ function polygonSelect() {
     var el = mtable.select, live = el.hasAttribute('wlive');
     var rows = [{ label: "Stroke", type: "color", value: rgb2hex(el.style.stroke), color: rgb2hex(el.style.stroke) }];
     if (!live) rows.push({ label: "Fill", type: "color", value: rgb2hex(el.style.fill), color: rgb2hex(el.style.fill) });
+    if (!live) rows.push(liveWidget.glowRow(el));
     if (pathIsClosed(el)) rows.push({ label: "Curved segments", type: "text", value: pathGetBulges(el, getArrayPointsFloat(el).length).join(',') });
     rows.push({ label: "Live segment", type: "dropdown", options: ["No", "Yes"], value: live ? "Yes" : "No" });
     rows.push({ label: "Style", type: "Button", value: 'CSS Code', setClick:'openEditCSS' });
@@ -291,6 +298,7 @@ function polygonModified() {
     var row = function (l) { for (var i = 0; i < B.length; i++) if (B[i].label === l) return B[i]; return null; };
     el.style.stroke = row("Stroke").color;
     var fill = row("Fill"); if (fill) el.style.fill = fill.color;
+    if (!el.hasAttribute('wlive')) liveWidget.glowRead(el, B);
     var cv = row("Curved segments"); if (cv && pathIsClosed(el)) pathSetBulges(el, cv.value.split(/[ ,]+/).filter(function (s) { return s !== ''; }).map(function (s) { return parseFloat(s) || 0; }));
     var want = row("Live segment") ? row("Live segment").value === "Yes" : false, rebuild = false;
     if (want && !el.hasAttribute('wlive')) { try { liveWidget.makeLive(el); } catch (e) { console.error(e); } rebuild = true; }

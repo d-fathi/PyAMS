@@ -71,6 +71,9 @@ window.addEventListener('message', function (event) {
             }
             break;
 
+        case 'modelCreated':
+            if (window.pyamsSetSymbolModel) window.pyamsSetSymbolModel(msg);
+            break;
         case 'symbolsDataUpdated':
             if (typeof drawing !== 'undefined' && drawing.getDataSym) drawing.getDataSym(msg.data);
             break;

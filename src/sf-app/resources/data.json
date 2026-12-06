@@ -47,7 +47,8 @@
         "LED Red.sym",
         "LED Yellow.sym",
         "LED Green.sym",
-        "LED Blue.sym"
+        "LED Blue.sym",
+        "UJT.sym"
     ],
     "Source": [
         "DC Current.sym",

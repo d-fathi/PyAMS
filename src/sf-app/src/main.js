@@ -16,6 +16,8 @@ const path = require('path');
 const SymbolsSync = require('./symbolsSync');
 const LibrarySync = require('./librarySync');
 const Workspace = require('./workspace');
+const ModelOpen = require('./modelOpen');
+const PyEdit = require('./pyedit');
 const Settings = require('./settings');
 
 // ---------------------------------------------------------------------------------------------
@@ -180,6 +182,15 @@ function lockWebContents(wc) {
         if (/^https?:\/\//i.test(url)) shell.openExternal(url);
         return { action: 'deny' };
     });
+}
+
+PyEdit.init({ icon: ICON_FILE, rendererDir: RENDERER, lock: lockWebContents, libraryDir: path.join(DATA_ROOT, 'pyams') });
+
+// folder of the project: the folder of the schematic, else the first folder of the workspace
+function projectFolderOf(doc) {
+    if (doc && doc.filePath) return path.dirname(doc.filePath);
+    const f = Workspace.folders();
+    return f.length ? f[0].uri.fsPath : defaultDir();
 }
 
 function layout() {
@@ -590,6 +601,36 @@ async function handleMessage(doc, message) {
             clipboard.writeText(String(message.data == null ? '' : message.data));
             break;
 
+        case 'openModelFile': {
+            // popup menu "Open Python Model": edit the Python file of the model of the selected symbol
+            const folders = Workspace.folders().map((f) => ({ name: f.name, path: f.uri.fsPath }));
+            const file = ModelOpen.resolveModelFile(DATA_ROOT, { name: message.name, file: message.file, dir: message.dir }, folders);
+            if (!file) {
+                dialog.showMessageBox(mainWin, { type: 'warning', message: 'PyAMS: model file not found: ' + (message.file || '?') });
+                break;
+            }
+            let line = 0;
+            try { line = ModelOpen.classLine(fs.readFileSync(file, 'utf8'), message.name); } catch (e) { /* line 0 */ }
+            PyEdit.open(file, line, projectFolderOf(doc));
+            break;
+        }
+
+        case 'newModelFile': {
+            // symbol editor, "New Model...": create a Python model in the project and make it the model of the symbol
+            const suggest = String(message.name || '').replace(/[^A-Za-z0-9_]/g, '_').replace(/^(\d)/, '_$1');
+            PyEdit.openNew(projectFolderOf(doc), {
+                suggest,
+                onCreated: (file, name) => {
+                    let rel = path.basename(file);
+                    for (const f of Workspace.folders()) {
+                        if (isInside(f.uri.fsPath, file)) { rel = path.relative(f.uri.fsPath, file).split(path.sep).join('/'); break; }
+                    }
+                    send(doc, { type: 'modelCreated', name, file: rel, dir: 'project' });
+                }
+            });
+            break;
+        }
+
         case 'queryClipboard':
             // the popup menu of the schematic asks for the clipboard text (to enable or disable Paste)
             send(doc, { type: 'clipboardText', data: clipboard.readText() });
@@ -951,6 +992,8 @@ function buildMenu() {
                 { label: 'Check Python &Environment', click: () => checkPython() },
                 { label: 'Set Python &Path...', click: () => setPythonPath() },
                 { label: 'Use Automatic Python Detection', click: () => resetPythonPath() },
+                { type: 'separator' },
+                { label: 'New Python &Model...', accelerator: 'CmdOrCtrl+Shift+M', click: () => PyEdit.openNew(projectFolderOf(activeTab && activeTab.doc)) },
                 { type: 'separator' },
                 { label: 'Open Examples Folder', click: () => shell.openPath(path.join(DATA_ROOT, 'demo')) }
             ]

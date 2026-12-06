@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:">
+<title>PyAMS Python Model</title>
+<link rel="stylesheet" href="pyedit.css">
+</head>
+<body>
+<header id="bar">
+  <img id="logo" src="logo.png" alt="">
+  <div id="names"><span id="fname">…</span><span id="fpath"></span></div>
+  <span id="badge" hidden>Library model</span>
+  <button id="saveBtn" type="button" title="Save (Ctrl+S)" disabled>Save</button>
+</header>
+<nav id="tabs"></nav>
+<div id="findbar" hidden>
+  <input id="findIn" type="text" placeholder="Find" spellcheck="false">
+  <input id="replIn" type="text" placeholder="Replace with" spellcheck="false">
+  <label class="chk"><input id="caseChk" type="checkbox">Aa</label>
+  <button id="fPrev" type="button" title="Previous (Shift+Enter)">▲</button>
+  <button id="fNext" type="button" title="Next (Enter)">▼</button>
+  <button id="fRepl" type="button">Replace</button>
+  <button id="fAll" type="button">Replace all</button>
+  <span id="fInfo"></span>
+  <button id="fClose" type="button" title="Close (Esc)">✕</button>
+</div>
+<main id="wrap"></main>
+<section id="problems" hidden></section>
+<footer id="status">
+  <span id="pos">Ln 1, Col 1</span>
+  <span id="state">Checking…</span>
+  <span id="msg"></span>
+</footer>
+<div id="modal" hidden>
+  <form id="newForm" class="dlg" hidden>
+    <h3>New Python model</h3>
+    <label>Class name<input id="nmName" type="text" value="MyModel" spellcheck="false" autocomplete="off"></label>
+    <fieldset>
+      <label class="rad"><input type="radio" name="nmType" value="analog" checked><span><b>Analog</b> — two terminals, signals and parameters (<code>analog()</code>)</span></label>
+      <label class="rad"><input type="radio" name="nmType" value="digital"><span><b>Digital</b> — digital signals (<code>digital()</code>)</span></label>
+      <label class="rad"><input type="radio" name="nmType" value="blank"><span><b>Blank</b> — an empty class</span></label>
+    </fieldset>
+    <div class="err" id="nmErr"></div>
+    <div class="btns"><button type="button" id="nmCancel">Cancel</button><button type="submit" class="primary">Create…</button></div>
+  </form>
+  <form id="gotoForm" class="dlg small" hidden>
+    <h3>Go to line</h3>
+    <label><span id="gtRange"></span><input id="gtLine" type="number" min="1" step="1"></label>
+    <div class="btns"><button type="button" id="gtCancel">Cancel</button><button type="submit" class="primary">Go</button></div>
+  </form>
+</div>
+<script src="pyedit.js"></script>
+</body>
+</html>

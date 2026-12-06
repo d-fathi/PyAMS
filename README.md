@@ -11,7 +11,7 @@ PyAMS: Python for Analog and Mixed Signals
 <p align="center">
  
  <a href="#News">
-    <img src="https://img.shields.io/badge/Version-0.7.0-blue" alt="v0.7.0">
+    <img src="https://img.shields.io/badge/Version-0.8.0-blue" alt="v0.8.0">
  </a>
   <a href="#Installation">
       <img src="https://img.shields.io/badge/Python->=3-blue" alt="Python 3+">
@@ -49,77 +49,16 @@ Both use the same `pyams` library and the same models, so a model written for on
 
 ## News
 
-**v0.7.0 (Current) 29/11/2026**
+**v0.8.0 (Current)**
 
 ### Added
-- **Probes with live values and operating point:** during the live simulation a probe shows the changing value of its signal (`R1.I=2.1mA`, or 0/1 for a digital signal). The new `OP ▶` button of the probe runs the DC operating point and writes the value of every probe (`R1.I=215.1µA`, `Out1=5.2V`).
-- **Popup menu of the schematic:** right-click gives `Cut`, `Copy`, `Paste` (enabled or disabled according to the selection and the clipboard) and, with a single symbol selected, `Rotate`, `Flip Vertical` and `Flip Horizontal`.
+- **Open Python Model:** right-click a symbol and choose `Open Python Model` to open the Python file of its model (library or project) in the built-in Python editor (a single window with one tab per model), on the line of its `class`. The editor colours the Python syntax and shows syntax errors and undefined names while you type (underlined in the code, listed at the bottom; click one to go to it); `Ctrl+S` saves. The editor has its own File/Edit menus (New Model, Open, Save As, Find/Replace, Go to Line, Comment, Next Problem), and `Tools > New Python Model...` (`Ctrl+Shift+M`) creates a model from an analog, digital or blank template. In the symbol editor, under `Model.name` of the properties panel, `Edit Model (.py)` opens the model of the symbol and `New Model...` creates one in the project folder and sets it as the model of the symbol.
+- **LED glow:** the Red, Green, Blue and Yellow LEDs now glow while current flows (a soft halo on the triangle and the light arrows, in the colour of the LED). The glow can be added to any symbol in the symbol editor: `Glow when lit` and `Glow size` on a live polygon, `Glow with live shape` on the other shapes.
+- **New demos:** `Chua's Circuit with Op-amps` (double-scroll chaotic oscillator), `555 Monostable` (one-shot, T = R C ln 3) and `UJT Relaxation Oscillator`. Their notes write the equations with KaTeX.
 
 ### Changed
-- **Copy / Paste:** the pasted items follow the mouse pointer on the grid until you click (Esc or right-click cancels). Pasted items are always placed on the grid (multiples of 5), and a pasted symbol whose reference already exists gets the next free one (R1 → R3).
-- **New probe look:** dark rounded box with the value in monospace (green for voltage, amber for current) and a very thin dashed line to the signal.
+- `Logic Gates with Switches and LEDs` uses the new glowing LEDs.
 
-### Fixed
-- **Wires follow symbols:** rotating, flipping or moving a symbol no longer detaches its wires, including wires joined to the middle of another wire.
-- **Probe `Select signal`:** lists the signals of your real circuit and joins the probe to the signal with a dashed line.
-- **`Select Model` dialog:** no longer stays on *Loading models…* when the opened folder is very large.
-
-
-**v0.6.0**
-
-### Added
-- **Digital design and logic waveforms:** a logic waveform viewer in the Time Domain analysis (digital signals shown from the `Y axe outputs`), a new `Digital` symbol category (clock, gates NOT / AND / OR / NAND / NOR / XOR / XNOR, 3-input gates, latches, flip-flops, counter, registers, shift register, LFSR, multiplexers, adders...) and the models `AND3`, `OR3`, `NAND3`, `NOR3`.
-- **Buses:** a wire or pin named `D[0:7]` is a bus of 8 lines. Drawing, width check between pins and wires, and the generated netlist (list of nodes) are supported.
-- **Mixed-signal converters:** `ADC` / `DAC` symbols and the models `ADC_analog`, `DAC_analog`, `ADC_clocked`, `DAC_clocked`, with an 8-bit ADC, bus and DAC demo.
-- **New symbols:** Timer 555, Comparator, and LEDs (Red, Green, Blue, Yellow) with the `LED` model.
-- **Symbol editor:** new *Closed path* tool (filled polygon with curved segments).
-- **Wire name label:** *Show name* option in the wire properties.
-- **New demos:** astable 555, comparator with hysteresis, relaxation oscillator, Hartley and Colpitts oscillators, logic gates with switches and LEDs (live), 8-bit ADC and DAC with a bus.
-
-### Changed
-- **Panels:** *List of elements* and *Live simulation* open at the top left like *Symbols library*; Properties stays on the right. Better panel widths, and the symbols library height follows the window.
-- **Live simulation:** *Step* and *Speed* are saved in the circuit file.
-
-### Fixed
-- **Copy / Cut / Paste:** the context-menu items now work, and copying inside a text box (dialogs, Explorer rename) no longer copies the circuit.
-- **Selection box and pin names:** the box of parts containing arcs (XOR, XNOR) and its margins are symmetric; pin names are placed correctly.
-- **Junction dots** follow the z-order of the wires.
-
-**v0.5.0**
-
-### Added
-- **Switches and relays:** manual switches (SPST, SPDT), voltage- and current-controlled switches (`Switch`, `SwitchV`, `SwitchI`) and relays (SPST, SPDT) with their symbols and models. The switch widgets have a *Line width* property.
-- **New symbols:** Zener Diode, Tunnel Diode and Diode Bridge (the `DiodeBridge` model is built with the new `subcircuit()`).
-- **New demos:** RC charge / discharge with SPDT and SPST switches (live), a full-wave bridge rectifier fed by a transformer (with discrete diodes and with the Diode Bridge), Zener DC sweep and clipper, and two tunnel diode oscillators. Each demo has a detailed HTML note.
-
-### Changed
-- **Better wire (net) editing:**
-  - Moving a part keeps its wires attached to the pins; a wire that is no longer straight is broken into horizontal / vertical segments.
-  - A dragged wire point never leaves a diagonal segment.
-  - Two wires that meet end to end become one wire.
-  - Junction dots are drawn where a branch really leaves the other wire, and take the colour of the wire.
-  - **Esc** or the **right mouse button** ends the wire being drawn, and the wire tool stays active for the next wire.
-
-### Fixed
-- Live simulation of digital models (relays, gates, flip-flops, counters): the digital part was never stepped, so a digital model did not change state.
-- A simulation could fail at start when the opened folder contained a Python installation or a copy of installed packages (`numpy`, `scipy`, compiled `.pyd` files).
-
-
-**v0.4.0** 
-
-- Live simulation runs the circuit with Python: the Live panel starts `pyams/liveSession.py`; switches, buttons and sliders change model parameters while it runs, LEDs / 7-segments / polygon segments and scopes show the results (adjustable step and speed, Pause / Reset).
-- Optional `def live(self)` in a model: called after every accepted step to write output parameters for the widgets.
-- New live widgets: Gauge, Bar, Value display (outputs) and Rotary knob (input).
-- New output widgets for relay circuits: Automatic switch (NO / NC contact) and Automatic transfer switch (changeover), driven by a bound parameter, signal or pin, with an optional dashed actuator arrow.
-- Demo: `demo/live/` (LiveDemo, LiveSwitch, Relay and RelayNO models and symbols; Live Demo.dcs and Relay Circuit.dcs circuits).
-
-**v0.3.1** 
-
-1. Updated PyAMS extension for VS Code.
-1. Updated **PyAMS software** ([pyams.sf.net](https://pyams.sf.net)).
-2. Updated **PyAMS library**.
-3. Updated **PyAMS models**.
-4. **Documentation Enhancements:** Updated the official documentation ([Read the Docs](https://pyams-lib.readthedocs.io/en/latest/)).
 
 
 ## Key features
