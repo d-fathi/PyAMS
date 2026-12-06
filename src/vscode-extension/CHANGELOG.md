@@ -2,6 +2,8 @@
 
 All notable changes to PyAMS will be documented in this file.
 
+## [0.9.0] - Unreleased
+
 ## [0.8.0] - 2026-12-02
 
 ### Added
