@@ -7,8 +7,7 @@
 #-------------------------------------------------------------------------------
 
 from pyams.lib import signal, model, param
-from pyams.lib import voltage, current
-from math import exp
+from pyams.lib import voltage, current, explim
 
 # Simple Diode Model-----------------------------------------------------------
 class Diode(model):
@@ -44,4 +43,4 @@ class Diode(model):
 
     def analog(self):
         """Defines the diode's current-voltage relationship using the Shockley equation."""
-        self.I += self.Iss * (exp(self.V / (self.n * self.Vt)) - 1)
+        self.I += self.Iss * (explim(self.V / (self.n * self.Vt)) - 1)   # exp() continued linearly above x = 40

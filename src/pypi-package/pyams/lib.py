@@ -115,7 +115,19 @@ from time import perf_counter as _clock     # wall clock ('time' is sim. time)
 import numpy as np
 
 __all__ = ['signal', 'dsignal', 'param', 'model', 'voltage', 'current', 'time', 'ddt', 'idt',
-           'accepting', 'circuit', 'SimulationError']
+           'explim', 'accepting', 'circuit', 'SimulationError']
+
+def explim(x, xmax=40.0):
+    """exp(x) that continues linearly after xmax:  exp(xmax)*(1 + x - xmax).
+
+    The value and the derivative are continuous at xmax and never overflow, so a
+    Newton iteration that overshoots (a forward-biased junction) still sees a
+    non-zero slope and converges.  (A plain clamp, exp(min(x, xmax)), has a zero
+    derivative above xmax and can stall the iteration.)"""
+    if x <= xmax:
+        return math.exp(x)
+    return math.exp(xmax) * (1.0 + x - xmax)
+
 
 
 class SimulationError(RuntimeError):
