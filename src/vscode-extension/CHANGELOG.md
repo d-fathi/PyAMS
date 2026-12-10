@@ -7,6 +7,7 @@ All notable changes to PyAMS will be documented in this file.
 ### Added
 - New demo `Boost Converter.dcs`: step-up DC-DC converter (12 V → ≈ 24 V at 100 kHz, D = 0.5) with L1, switch `SwitchV` driven by a trapezoid pulse, diode, output capacitor with initial voltage (`CapacitorIc`) and load; two plots (Vout/Vin and inductor current) and a KaTeX note with the design equations. Verified with `pyams`: Vout settles at ≈ 23.6 V with ≈ 0.5 V ripple.
 - New demo `Buck Converter.dcs`: step-down DC-DC converter (12 V → ≈ 6 V at 100 kHz, D = 0.5) with a high-side `SwitchV` driven by a floating trapezoid pulse, freewheeling diode, L, C and load; two plots and a KaTeX note. Verified with `pyams`: Vout settles at ≈ 5.8 V with ≈ 0.1 V ripple.
+- New demo `Buck-Boost Converter.dcs`: inverting buck-boost DC-DC converter (12 V → ≈ −11.5 V at 100 kHz, D = 0.5) with a high-side `SwitchV` driven by a floating trapezoid pulse, L to ground, diode, C and load; two plots and a KaTeX note. Verified with `pyams`: Vout settles at ≈ −11.5 V with ≈ 0.3 V ripple.
 
 ## [0.8.0] - 2026-12-02
 
