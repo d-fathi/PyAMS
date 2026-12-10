@@ -20,11 +20,13 @@ PyAMS: Python for Analog and Mixed Signals
   <a href="https://github.com/d-fathi/PyAMS/blob/main/LICENSE">
       <img src="https://img.shields.io/badge/MIT-blue" alt="MIT">
   </a>
-</p>
-
+  
   <a href="https://www.patreon.com/PyAMS">
       <img src="https://img.shields.io/badge/Support-PyAMS-orange?logo=patreo" alt="Support PyAMS">
   </a>
+</p>
+
+
 **************
 What is PyAMS?
 **************
