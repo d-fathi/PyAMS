@@ -22,7 +22,9 @@ PyAMS: Python for Analog and Mixed Signals
   </a>
 </p>
 
-
+  <a href="https://www.patreon.com/PyAMS">
+      <img src="https://img.shields.io/badge/Support-PyAMS-orange?logo=patreo" alt="Support PyAMS">
+  </a>
 **************
 What is PyAMS?
 **************
