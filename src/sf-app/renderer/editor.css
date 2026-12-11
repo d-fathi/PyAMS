@@ -83,3 +83,30 @@ html, body {
 #livePanel .lp-empty, #livePanel .lp-note { opacity: .85; }
 #livePanel .lp-switch { opacity: 1; }
 #livePanel .lp-switch i { background: #b89a5a; }
+
+/* ===== Docked layout (Electron app only): toolbar on top, panels on the left beside the drawing ===== */
+:root { --tb-h: 0px; --dock-w: 0px; }
+
+/* the drawing toolbar is shown in the icon row of the main window (above the tabs) */
+#toolbar { display: none !important; }
+
+/* drawing area: below the toolbar, right of the docked panels */
+#content {
+    position: absolute !important; top: var(--tb-h); left: var(--dock-w); right: 0; bottom: 0;
+    width: auto !important; height: auto !important;
+}
+
+/* the four side panels become docked columns (no more floating / dragging) */
+#symbolsPanel, #propertiesPanel, #nodeSelectorDialog, #livePanel {
+    position: fixed !important; top: var(--tb-h) !important; bottom: 0 !important;
+    left: 0; right: auto !important; width: 320px !important;
+    height: auto !important; min-height: 0 !important; max-height: none !important;
+    border-radius: 0 !important; box-shadow: none !important;
+    border: none !important; border-right: 1px solid var(--pyams-dialog-line, #cdb283) !important;
+    z-index: 900 !important; overflow-y: auto;
+}
+#symbolsPanel.visible, #nodeSelectorDialog.visible { display: flex !important; }
+#propertiesPanel.visible, #livePanel.show { display: block !important; }
+#symbolsPanelHeader, #propertiesPanelHeader, #nodeSelectorDialogHeader, #livePanel .lp-head {
+    cursor: default !important; border-radius: 0 !important;
+}

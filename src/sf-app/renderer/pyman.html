@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:">
+<title>Python Manager</title>
+<link rel="stylesheet" href="pyman.css">
+</head>
+<body>
+<header><img src="logo.png" alt=""><h1>Python Manager</h1></header>
+<main>
+  <section id="current">
+    <h2>Python in use</h2>
+    <div id="status">Checking...</div>
+    <div class="row"><button id="autoBtn" type="button">Use automatic detection</button>
+    <button id="refreshBtn" type="button">Refresh</button></div>
+  </section>
+
+  <section>
+    <h2>Install Python from a compressed archive</h2>
+    <p class="hint">Downloads an archive (.zip, .tar.gz...), unpacks it into the application folder and uses it as the interpreter of PyAMS. Install only from sources you trust.</p>
+    <label for="preset">Source</label>
+    <select id="preset"></select>
+    <label for="url">Download address</label>
+    <input id="url" type="text" spellcheck="false" placeholder="https://.../python-3.12.x-embed-amd64.zip">
+    <div class="row"><span id="fileName" class="muted">or use a file on this computer:</span>
+      <button id="fileBtn" type="button">Choose archive...</button></div>
+    <label class="chk"><input id="viaApp" type="checkbox"> Use the application's internet connection for pip (try this when pip reports "Connection broken")</label>
+    <label class="chk"><input id="withPk" type="checkbox" checked> Install numpy and matplotlib afterwards (needed by PyAMS)</label>
+    <div class="row"><button id="installBtn" type="button" class="primary">Download and install</button></div>
+  </section>
+
+  <section>
+    <h2>Packages (pip)</h2>
+    <div class="row grow"><input id="pk" type="text" spellcheck="false" placeholder="package names, e.g.  numpy scipy">
+      <button id="pkInstall" type="button" class="primary">Install</button>
+      <button id="pkRemove" type="button">Remove</button></div>
+    <div class="row">
+      <button id="pkReq" type="button">Install numpy + matplotlib</button>
+      <button id="pkUp" type="button">Upgrade pip, numpy, matplotlib</button>
+      <button id="pkList" type="button">List installed</button>
+    </div>
+  </section>
+
+  <section class="logsec">
+    <div class="row between"><h2>Log</h2><span id="plabel" class="muted"></span></div>
+    <div id="bar"><div id="fill"></div></div>
+    <pre id="log" tabindex="0"></pre>
+  </section>
+</main>
+<footer>
+  <button id="cancelBtn" type="button" hidden>Cancel</button>
+  <button id="closeBtn" type="button">Close</button>
+</footer>
+<script src="pyman.js"></script>
+</body>
+</html>

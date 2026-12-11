@@ -22,8 +22,33 @@ html, body {
 }
 
 /* heights must match TAB_H / STATUS_H of src/main.js */
+#toolrow {
+    position: fixed; top: 0; left: 0; right: 0; height: 36px;
+    display: flex; align-items: center; gap: 0; padding: 0 6px;
+    background: #f3e7c6; border-bottom: 1px solid var(--bar-line);
+    overflow-x: auto; overflow-y: hidden; white-space: nowrap;
+}
+#toolrow::-webkit-scrollbar { height: 4px; }
+.tgroup, .tgroups { display: flex; align-items: center; gap: 2px; flex: none; }
+.tgroup { padding-right: 6px; margin-right: 6px; border-right: 1px solid var(--bar-line); }
+.tgroups { gap: 0; }
+.tgroups .tgroup:last-child { border-right: none; }
+.tsep { width: 1px; height: 20px; background: var(--bar-line); margin: 0 4px; flex: none; }
+.tbtn {
+    --icon-color: var(--ink);
+    width: 28px; height: 28px; padding: 0; flex: none;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid transparent; border-radius: 4px; background: transparent; cursor: pointer;
+}
+.tbtn svg { width: 17px; height: 17px; color: var(--icon-color); pointer-events: none; }
+.tbtn:hover { background: rgba(68, 41, 15, .12); border-color: var(--bar-line); }
+.tbtn.active { background: #dcc78f; border-color: #8a6a3a; }
+.tbtn.disabled { opacity: .35; cursor: default; }
+.tbtn.hidden { display: none; }
+.tbtn:focus-visible { outline: 2px solid #6b3f17; outline-offset: -2px; }
+
 #tabbar {
-    position: fixed; top: 0; left: 0; right: 0; height: 42px;
+    position: fixed; top: 36px; left: 0; right: 0; height: 42px;
     display: flex; align-items: flex-end; gap: 6px;
     padding: 0 8px;
     background: var(--bar);
@@ -50,14 +75,15 @@ html, body {
 .tab.drop-before { box-shadow: -3px 0 0 0 #6b3f17; }
 .tab.drop-after { box-shadow: 3px 0 0 0 #6b3f17; }
 .tab .title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tab .dirty { width: 8px; height: 8px; border-radius: 50%; background: #6b3f17; flex: none; }
+.tab .dirty { position: absolute; right: 13px; top: 50%; margin-top: -4px; width: 8px; height: 8px; border-radius: 50%; background: #6b3f17; }
 .tab .close {
     flex: none; width: 18px; height: 18px; line-height: 16px; text-align: center;
     border: none; border-radius: 4px; background: transparent; color: inherit; cursor: pointer; font-size: 15px; padding: 0;
 }
 .tab .close:hover { background: rgba(68, 41, 15, .18); }
-.tab.has-dirty .close { display: none; }
-.tab.has-dirty:hover .close { display: block; }
+/* the dot and the close button share one slot, so the tab never changes width on hover */
+.tab.has-dirty .close { visibility: hidden; }
+.tab.has-dirty:hover .close { visibility: visible; }
 .tab.has-dirty:hover .dirty { display: none; }
 
 .icon-btn {
@@ -86,3 +112,4 @@ html, body {
 }
 .sb-btn:hover { background: rgba(246, 239, 224, .16); }
 .sb-btn.warn { color: #ffd9a0; border-color: #ffd9a0; }
+.tbtn.disabled:hover { background: transparent; border-color: transparent; }

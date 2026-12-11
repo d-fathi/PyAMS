@@ -19,7 +19,20 @@
 
 ## What’s New 
 
-**v0.8.0 (Current)**
+**v0.9.0 (Current)**
+
+### Added
+- **New layout:** one icon row above the tabs (File: New, Open, Save, Save As, Close; Edit: Undo, Redo, Cut, Copy, Paste; then the drawing tools of the active schematic or symbol). The icons are enabled or disabled according to the state (Cut/Copy need a selection, Paste a copied part, Undo/Redo follow the history). The side panels (Symbols, Properties, List of elements, Live simulation) are docked on the left, beside the drawing, and the properties panel is open when a document is first displayed.
+- **Python Manager** (`Tools > Python Manager...`): download a compressed Python (latest, 3.14, 3.13 or 3.12, from a URL or a file on the disk), unpack it into the application folder and use it as the interpreter; install, remove and list packages with pip (numpy and matplotlib in one click), with a fallback to the application's own internet connection when the connection of Python is broken by an antivirus or a proxy.
+
+### Fixed
+- Clicking an element of a freshly opened file no longer marks the file as modified.
+- Tabs no longer move a little when the mouse reaches them.
+
+### Changed
+- Plot dialog: `Local theme` instead of `VS Code theme`.
+
+**v0.8.0**
 
 ### Added
 - **Open Python Model:** right-click a symbol and choose `Open Python Model` to open the Python file of its model (library or project) in the built-in Python editor (a single window with one tab per model), on the line of its `class`. The editor colours the Python syntax and shows syntax errors and undefined names while you type (underlined in the code, listed at the bottom; click one to go to it); `Ctrl+S` saves. The editor has its own File/Edit menus (New Model, Open, Save As, Find/Replace, Go to Line, Comment, Next Problem), and `Tools > New Python Model...` (`Ctrl+Shift+M`) creates a model from an analog, digital or blank template. In the symbol editor, under `Model.name` of the properties panel, `Edit Model (.py)` opens the model of the symbol and `New Model...` creates one in the project folder and sets it as the model of the symbol.

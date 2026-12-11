@@ -19,7 +19,11 @@
 
 ## What’s New 
 
-**v0.8.0 (Current)**
+**v0.9.0 (Current)**
+
+- Version number aligned with PyAMS software 0.9.0. No other change in the extension.
+
+**v0.8.0**
 
 ### Added
 - **Open Python Model:** right-click a symbol and choose `Open Python Model` to open the Python file of its model (library or project) in an editor beside the schematic, on the line of its `class`.

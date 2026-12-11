@@ -167,6 +167,9 @@ self.saveData=function(data){
              try { liveWidgetRT.beforeSave(); } catch (e) {}
              var content = self.getSymbol();
              try { liveWidgetRT.afterSave(); } catch (e) {}
+             // nothing changed since the file was loaded (or since the last change): do not mark the file as modified
+             if (self.lastContent != null && content === self.lastContent) return;
+             self.lastContent = content;
              // send the content to the extension for saving
              self.pendingSave =true;
              if (typeof vscode !== 'undefined') {
