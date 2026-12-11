@@ -2,6 +2,23 @@
 
 All notable changes to PyAMS will be documented in this file.
 
+## [0.9.0] - 2026-12-11
+
+### Fixed
+- Clicking an element of a freshly opened file no longer marks the file as modified; only a real change does.
+
+### Added
+- Tools > Python Manager...: download a compressed Python (latest, 3.14, 3.13 or 3.12) (.zip / .tar.gz, from a URL or a file on the disk), unpack it into the application folder and use it as the interpreter; install, remove and list packages with pip (numpy and matplotlib in one click). pip falls back to the application's own internet connection (a local relay to PyPI) when the connection of Python is broken by an antivirus or proxy. A private Python is also a way around "externally managed" system Pythons.
+- The properties / description panel is open when a circuit or symbol is first displayed (it can be closed with its button).
+- Icon row: Cut and Copy are enabled only while something is selected in the schematic, Paste only when the clipboard holds a copied part of a schematic, Undo/Redo follow the history, and Save/Save As/Edit icons are disabled on the Start page.
+- One icon row above the tabs of the main window: File icons (New, Open, Save, Save As, Close), Edit icons (Undo, Redo, Cut, Copy, Paste) and the drawing tools of the active schematic or symbol (the row follows the active tab). The toolbar inside the editor page is hidden in the app.
+- Docked layout in the standalone app: the toolbar is a full-width bar that stays visible at the top, and the four side panels (Symbols, Properties, List of elements, Live Simulation) are columns docked on the left, beside the drawing, which shrinks to the remaining width. Several panels open side by side (Shift/Ctrl + click). The VS Code extension keeps its floating panels.
+
+### Changed
+- `Support PyAMS on Patreon` link in the Help menu, on the Start page and in the About window.
+- Plot dialog: the background option `VS Code theme` is called `Local theme` in the standalone app.
+- Tabs keep their size when the mouse is over them (the "modified" dot and the close button share one place).
+
 ## [0.8.0] - 2026-12-02
 
 ### Added

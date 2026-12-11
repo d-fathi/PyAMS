@@ -68,6 +68,10 @@ window.addEventListener('message', function (event) {
             if (typeof drawing !== 'undefined') {
                 drawing.setFileType(window.fileType);
                 drawing.setSymbol(window.fileContent);
+                // the state as it is written back: an action that leaves it unchanged (a click on an element)
+                // must not mark the file as modified
+                drawing.lastContent = null;
+                setTimeout(function () { try { drawing.lastContent = drawing.getSymbol(); } catch (e) {} }, 800);
             }
             break;
 
@@ -150,3 +154,117 @@ window.addEventListener('message', function (event) {
 
 // Notify the host that the page is ready
 vscode.postMessage({ type: 'ready' });
+
+
+// ---- docked side panels: columns on the left, the drawing takes the remaining width ----
+(function () {
+    var COL = 320;
+    var SEL = ['symbolsPanel', 'propertiesPanel', 'nodeSelectorDialog', 'livePanel'];
+    var busy = false, last = '';
+    function layout() {
+        if (busy) return;
+        busy = true;
+        var n = 0;
+        SEL.forEach(function (id) {
+            var el = document.getElementById(id);
+            if (!el) return;
+            var open = el.classList.contains('visible') || el.classList.contains('show');
+            if (open) { el.style.setProperty('left', (n * COL) + 'px', 'important'); n++; }
+        });
+        var key = String(n);
+        document.documentElement.style.setProperty('--dock-w', (n * COL) + 'px');
+        if (key !== last) { last = key; window.dispatchEvent(new Event('resize')); }
+        busy = false;
+    }
+    window.addEventListener('DOMContentLoaded', function () {
+        new MutationObserver(layout).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+        layout();
+    });
+})();
+
+
+// ---- selection state for the Cut / Copy icons of the main window ----
+(function () {
+    var lastSel = null;
+    setInterval(function () {
+        var sel = false;
+        try { sel = drawing.shapes.lsg.elms.length > 0 || !!drawing.resize.setElement; } catch (e) { return; }
+        if (sel !== lastSel) { lastSel = sel; vscode.postMessage({ type: 'editState', sel: sel }); }
+    }, 150);
+})();
+
+// ---- the drawing toolbar is shown in the icon row of the main window (above the tabs): mirror it ----
+(function () {
+    var last = '', timer = null;
+    function collect() {
+        var tb = document.getElementById('toolbar');
+        if (!tb) return null;
+        var groups = [];
+        Array.prototype.forEach.call(tb.querySelectorAll('.toolbar-group'), function (g) {
+            var btns = [];
+            Array.prototype.forEach.call(g.querySelectorAll('.toolbar-btn'), function (b) {
+                var svg = b.querySelector('svg');
+                btns.push({
+                    id: b.id,
+                    title: b.title || '',
+                    svg: svg ? svg.outerHTML : '',
+                    color: getComputedStyle(b).getPropertyValue('--icon-color').trim(),
+                    active: b.classList.contains('active'),
+                    disabled: b.classList.contains('disabled-btn'),
+                    hidden: b.classList.contains('hidden-btn')
+                });
+            });
+            groups.push({ hidden: g.classList.contains('hidden-group'), buttons: btns });
+        });
+        return groups;
+    }
+    function sync() {
+        timer = null;
+        var groups = collect();
+        if (!groups) return;
+        var key = JSON.stringify(groups);
+        if (key === last) return;
+        last = key;
+        vscode.postMessage({ type: 'toolbarSync', groups: groups });
+    }
+    function schedule() { if (!timer) timer = setTimeout(sync, 60); }
+    window.addEventListener('DOMContentLoaded', function () {
+        setTimeout(function () {
+            var tb = document.getElementById('toolbar');
+            if (tb) new MutationObserver(schedule).observe(tb, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+            // the side panels change the state of their buttons without touching the toolbar markup
+            new MutationObserver(schedule).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+            sync();
+        }, 0);
+    });
+    // a click on an icon of the main window
+    window.addEventListener('message', function (event) {
+        var msg = event.data;
+        if (!msg || msg.type !== 'toolClick') return;
+        var b = document.getElementById(msg.id);
+        if (b && b.classList.contains('toolbar-btn') && !b.classList.contains('disabled-btn') && !b.classList.contains('hidden-btn')) {
+            b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: !!msg.shift }));
+            schedule();
+        }
+    });
+})();
+
+
+// ---- the description (properties) panel is shown when a document is first displayed ----
+(function () {
+    var done = false;
+    window.addEventListener('message', function (event) {
+        var msg = event.data;
+        if (done || !msg || (msg.type !== 'load' && msg.type !== 'update')) return;
+        done = true;
+        setTimeout(function () {
+            var b = document.getElementById('btnShowPanel');
+            if (!b || b.classList.contains('hidden-btn') || b.classList.contains('disabled-btn')) return;
+            // leave it alone when another side panel is already open
+            var open = ['propertiesPanel', 'symbolsPanel', 'nodeSelectorDialog'].some(function (id) {
+                var e = document.getElementById(id); return e && e.classList.contains('visible');
+            }) || (document.getElementById('livePanel') || { classList: { contains: function () { return false; } } }).classList.contains('show');
+            if (!open) b.click();
+        }, 400);
+    });
+})();

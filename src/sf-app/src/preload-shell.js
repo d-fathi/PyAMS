@@ -10,5 +10,8 @@ contextBridge.exposeInMainWorld('pyamsShell', {
     move: (id, to) => ipcRenderer.send('shell:move', { id, to }),
     newMenu: () => ipcRenderer.send('shell:newMenu'),
     pythonMenu: () => ipcRenderer.send('shell:pythonMenu'),
+    onTools: (cb) => ipcRenderer.on('shell:tools', (_e, groups) => cb(groups)),
+    cmd: (name) => ipcRenderer.send('shell:cmd', name),
+    tool: (id, shift) => ipcRenderer.send('shell:tool', { id, shift: !!shift }),
     ready: () => ipcRenderer.send('shell:ready')
 });

@@ -18,6 +18,7 @@ const LibrarySync = require('./librarySync');
 const Workspace = require('./workspace');
 const ModelOpen = require('./modelOpen');
 const PyEdit = require('./pyedit');
+const PythonManager = require('./pythonManager');
 const Settings = require('./settings');
 
 // ---------------------------------------------------------------------------------------------
@@ -109,6 +110,7 @@ class Doc {
     }
 }
 
+const TOOL_H = 36;   // icon row above the tabs (must match #toolrow of shell.css)
 const TAB_H = 42;
 const STATUS_H = 28;
 let mainWin = null;
@@ -150,6 +152,26 @@ function sendTabs() {
     })));
 }
 
+// true when the clipboard holds a copied part of a schematic (same test as the popup menu of the editor)
+function clipboardHasCircuit() {
+    try {
+        const d = JSON.parse(clipboard.readText());
+        return !!(d && d.copyList && d.copyList.length);
+    } catch (e) { return false; }
+}
+
+function sendTools() {
+    const doc = activeTab && activeTab.doc;
+    shellSend('shell:tools', {
+        groups: doc && doc.tools ? doc.tools : null,
+        hasDoc: !!doc,
+        canCut: !!doc && !!doc.sel,
+        canPaste: !!doc && clipboardHasCircuit(),
+        canUndo: !!doc && doc.index > 0,
+        canRedo: !!doc && doc.index < doc.history.length - 1
+    });
+}
+
 function sendStatus() {
     const doc = activeTab && activeTab.doc;
     shellSend('shell:status', {
@@ -162,6 +184,7 @@ function sendStatus() {
 
 function updateTitle(doc) {
     sendTabs();
+    if (activeTab && activeTab.doc === doc) sendTools();
     if (!mainWin || mainWin.isDestroyed()) return;
     if (activeTab && activeTab.doc === doc) {
         mainWin.setTitle((doc.dirty ? '● ' : '') + doc.name + '.' + doc.fileType + ' — PyAMS');
@@ -184,6 +207,12 @@ function lockWebContents(wc) {
     });
 }
 
+PythonManager.init({
+    settings: { get: (k) => settings.get(k), set: (k, v) => settings.set(k, v) },
+    icon: ICON_FILE, rendererDir: RENDERER, lock: lockWebContents,
+    parent: () => mainWin,
+    onChange: () => { applyPythonSetting(); detectPython(); }
+});
 PyEdit.init({ icon: ICON_FILE, rendererDir: RENDERER, lock: lockWebContents, libraryDir: path.join(DATA_ROOT, 'pyams') });
 
 // folder of the project: the folder of the schematic, else the first folder of the workspace
@@ -196,7 +225,7 @@ function projectFolderOf(doc) {
 function layout() {
     if (!mainWin || mainWin.isDestroyed()) return;
     const b = mainWin.getContentBounds();
-    const rect = { x: 0, y: TAB_H, width: b.width, height: Math.max(0, b.height - TAB_H - STATUS_H) };
+    const rect = { x: 0, y: TOOL_H + TAB_H, width: b.width, height: Math.max(0, b.height - TOOL_H - TAB_H - STATUS_H) };
     for (const t of tabs) {
         t.view.setBounds(rect);
         t.view.setVisible(t === activeTab);
@@ -233,6 +262,7 @@ function ensureMainWindow() {
     lockWebContents(mainWin.webContents);
     mainWin.on('page-title-updated', (e) => e.preventDefault());
     mainWin.once('ready-to-show', () => mainWin.show());
+    mainWin.on('focus', sendTools);   // the clipboard may have changed in another program
     mainWin.on('resize', layout);
     mainWin.on('maximize', layout);
     mainWin.on('unmaximize', layout);
@@ -347,6 +377,7 @@ function activateTab(tab) {
     tab.view.webContents.focus();
     sendTabs();
     sendStatus();
+    sendTools();
 }
 
 /** Close a tab (asks to save unsaved changes). */
@@ -470,6 +501,8 @@ function showNewMenu() {
 
 function showPythonMenu() {
     Menu.buildFromTemplate([
+        { label: 'Python Manager...', click: () => PythonManager.open() },
+        { type: 'separator' },
         { label: 'Check Python Environment', click: () => checkPython() },
         { label: 'Set Python Path...', click: () => setPythonPath() },
         { label: 'Use Automatic Python Detection', click: () => resetPythonPath() }
@@ -480,7 +513,27 @@ ipcMain.on('shell:activate', (_e, id) => activateTab(tabs.find((t) => t.id === i
 ipcMain.on('shell:close', (_e, id) => { closeTab(tabs.find((t) => t.id === id)); });
 ipcMain.on('shell:newMenu', () => showNewMenu());
 ipcMain.on('shell:pythonMenu', () => showPythonMenu());
-ipcMain.on('shell:ready', () => { sendTabs(); sendStatus(); });
+ipcMain.on('shell:ready', () => { sendTabs(); sendStatus(); sendTools(); });
+ipcMain.on('shell:cmd', (_e, cmd) => {
+    const d = focusedDoc();
+    switch (cmd) {
+        case 'new': showNewMenu(); break;
+        case 'open': openFileDialog(mainWin); break;
+        case 'save': if (d) saveDoc(d, false); break;
+        case 'saveAs': if (d) saveDoc(d, true); break;
+        case 'close': closeTab(activeTab); break;
+        case 'undo': sendToFocused({ type: 'execUndo' }); break;
+        case 'redo': sendToFocused({ type: 'execRedo' }); break;
+        case 'cut': sendToFocused({ type: 'execCut' }); break;
+        case 'copy': sendToFocused({ type: 'execCopy' }); break;
+        case 'paste': sendToFocused({ type: 'execPaste', data: clipboard.readText() }); break;
+        default: break;
+    }
+});
+ipcMain.on('shell:tool', (_e, p) => {
+    const d = focusedDoc();
+    if (d && p && typeof p.id === 'string') send(d, { type: 'toolClick', id: p.id, shift: !!p.shift });
+});
 ipcMain.on('shell:move', (_e, { id, to }) => {
     const from = tabs.findIndex((t) => t.id === id);
     if (from < 0 || to < 0 || to >= tabs.length) return;
@@ -599,6 +652,7 @@ async function handleMessage(doc, message) {
 
         case 'copyData':
             clipboard.writeText(String(message.data == null ? '' : message.data));
+            if (activeTab && activeTab.doc === doc) sendTools();
             break;
 
         case 'openModelFile': {
@@ -782,6 +836,16 @@ async function handleMessage(doc, message) {
             if (doc.pyamsOpRun) { doc.pyamsOpRun.kill(); doc.pyamsOpRun = null; }
             break;
 
+        case 'editState':
+            doc.sel = !!message.sel;
+            if (activeTab && activeTab.doc === doc) sendTools();
+            break;
+
+        case 'toolbarSync':
+            doc.tools = message.groups || null;
+            if (activeTab && activeTab.doc === doc) sendTools();
+            break;
+
         case 'cursorPos':
             doc.pos = message.pos || null;
             if (activeTab && activeTab.doc === doc) sendStatus();
@@ -867,6 +931,7 @@ ipcMain.on('start:action', (_event, { action, arg }) => {
         case 'open-example': if (typeof arg === 'string' && isInside(path.join(DATA_ROOT, 'demo'), path.resolve(arg)) && typeOfFile(arg)) openExample(arg); break;
         case 'docs': shell.openExternal('https://pyams-lib.readthedocs.io'); break;
         case 'website': shell.openExternal('https://pyams.sf.net/'); break;
+        case 'support': shell.openExternal('https://www.patreon.com/PyAMS'); break;
         default: break;
     }
 });
@@ -989,6 +1054,8 @@ function buildMenu() {
         {
             label: '&Tools',
             submenu: [
+                { label: '&Python Manager...', click: () => PythonManager.open() },
+                { type: 'separator' },
                 { label: 'Check Python &Environment', click: () => checkPython() },
                 { label: 'Set Python &Path...', click: () => setPythonPath() },
                 { label: 'Use Automatic Python Detection', click: () => resetPythonPath() },
@@ -1004,6 +1071,7 @@ function buildMenu() {
             submenu: [
                 { label: 'PyAMS &Documentation', click: () => shell.openExternal('https://pyams-lib.readthedocs.io') },
                 { label: 'PyAMS &Website', click: () => shell.openExternal('https://pyams.sf.net/') },
+                { label: '&Support PyAMS on Patreon...', click: () => shell.openExternal('https://www.patreon.com/PyAMS') },
                 { label: 'Report an &Issue', click: () => shell.openExternal('https://github.com/d-fathi/PyAMS/issues') },
                 { label: 'Start Page', click: () => showStartTab() },
                 { type: 'separator' },
@@ -1087,7 +1155,7 @@ function showAbout() {
 
 ipcMain.handle('about:getInfo', () => aboutInfo());
 ipcMain.on('about:openUrl', (_e, url) => {
-    if (typeof url === 'string' && /^https:\/\/(pyams\.sf\.net|doi\.org\/10\.(3906\/elk-1601-156|18178\/ijeetc\.10\.4\.233-242|1007\/s10825-026-02536-1))(\/|$)/i.test(url)) shell.openExternal(url);
+    if (typeof url === 'string' && /^https:\/\/(pyams\.sf\.net|www\.patreon\.com\/PyAMS|doi\.org\/10\.(3906\/elk-1601-156|18178\/ijeetc\.10\.4\.233-242|1007\/s10825-026-02536-1))(\/|$)/i.test(url)) shell.openExternal(url);
 });
 ipcMain.on('about:close', () => { if (aboutWin && !aboutWin.isDestroyed()) aboutWin.close(); });
 
