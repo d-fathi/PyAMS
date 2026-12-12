@@ -1,156 +1,97 @@
-# Welcome to the PyAMS documentation
+# PyAMS for Visual Studio Code
 
-[![PyPI version](https://img.shields.io/pypi/v/pyams-lib.svg)](https://pypi.org/project/pyams-lib/)
-[![Supported Python versions](https://img.shields.io/pypi/pyversions/pyams-lib.svg)](https://pypi.org/project/pyams-lib/)
-[![License](https://img.shields.io/github/license/d-fathi/pyams_lib.svg)](https://github.com/d-fathi/pyams_lib/blob/main/LICENSE)
+<p align="center">
+  <a href="https://pyams.sf.net/"><img src="image/logo.png" width="120" alt="PyAMS"></a>
+</p>
 
-## What is PyAMS?
+<p align="center">
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-0.9.0-blue" alt="v0.9.0"></a>
+  <img src="https://img.shields.io/badge/VS%20Code-%3E%3D1.74-blue" alt="VS Code 1.74+">
+  <img src="https://img.shields.io/badge/Python-%3E%3D3-blue" alt="Python 3+">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/MIT-blue" alt="MIT"></a>
+  <a href="https://www.patreon.com/PyAMS"><img src="https://img.shields.io/badge/Support-PyAMS-orange?logo=patreon" alt="Support PyAMS"></a>
+</p>
 
-**PyAMS** (*Python for Analog and Mixed Signals*) is a Python library for modeling and simulating analog and mixed-signal electronic circuits. It provides:
+**PyAMS** (*Python for Analog and Mixed Signals*) lets you draw electronic circuits and simulate them with Python, without leaving Visual Studio Code. Open a `.dcs` file to draw and simulate a circuit, open a `.sym` file to design a symbol, and read the waveforms next to your code.
 
-- The ability to create **custom models** of electronic components.
-- **Simulation** of circuits in different modes of operation: DC, transient (TR) and AC.
-- **Visualization** of the results with `matplotlib` in Python, or with `Plotly` in the CAD system.
-- Compatibility with **Python 3+ and PyPy**, on Linux, Windows and macOS.
-- **Circuit design** (schematic capture, symbol design and simulation) in a CAD environment, using either:
-  1. **VS Code**, with the *PyAMS extension*.
-  2. The **PyAMS software**: [pyams.sf.net](https://pyams.sf.net)
+> **Prefer a stand-alone application?** The same editor and simulator are available as the **PyAMS software** for Windows and Linux, with its own Python Manager: [pyams.sf.net](https://pyams.sf.net).
 
+## Features
 
-## What’s New 
-
-**v0.9.0 (Current)**
-
-- Version number aligned with PyAMS software 0.9.0. No other change in the extension.
-
-**v0.8.0**
-
-### Added
-- **Open Python Model:** right-click a symbol and choose `Open Python Model` to open the Python file of its model (library or project) in an editor beside the schematic, on the line of its `class`.
-- **LED glow:** the Red, Green, Blue and Yellow LEDs now glow while current flows (a soft halo on the triangle and the light arrows, in the colour of the LED). The glow can be added to any symbol in the symbol editor: `Glow when lit` and `Glow size` on a live polygon, `Glow with live shape` on the other shapes.
-- **New demos:** `Chua's Circuit with Op-amps` (double-scroll chaotic oscillator), `555 Monostable` (one-shot, T = R C ln 3) and `UJT Relaxation Oscillator`. Their notes write the equations with KaTeX.
-
-### Changed
-- `Logic Gates with Switches and LEDs` uses the new glowing LEDs.
-
-**v0.7.0**
-
-### Added
-- **Probes with live values and operating point:** during the live simulation a probe shows the changing value of its signal (`R1.I=2.1mA`, or 0/1 for a digital signal). The new `OP ▶` button of the probe runs the DC operating point and writes the value of every probe (`R1.I=215.1µA`, `Out1=5.2V`).
-- **Popup menu of the schematic:** right-click gives `Cut`, `Copy`, `Paste` (enabled or disabled according to the selection and the clipboard) and, with a single symbol selected, `Rotate`, `Flip Vertical` and `Flip Horizontal`.
-
-### Changed
-- **Copy / Paste:** the pasted items follow the mouse pointer on the grid until you click (Esc or right-click cancels). Pasted items are always placed on the grid (multiples of 5), and a pasted symbol whose reference already exists gets the next free one (R1 → R3).
-- **New probe look:** dark rounded box with the value in monospace (green for voltage, amber for current) and a very thin dashed line to the signal.
-
-### Fixed
-- **Wires follow symbols:** rotating, flipping or moving a symbol no longer detaches its wires, including wires joined to the middle of another wire.
-- **Probe `Select signal`:** lists the signals of your real circuit and joins the probe to the signal with a dashed line.
-- **`Select Model` dialog:** no longer stays on *Loading models…* when the opened folder is very large.
-
-**v0.6.0**
-
-### Added
-- **Digital design and logic waveforms:** a logic waveform viewer in the Time Domain analysis (digital signals shown from the `Y axe outputs`), a new `Digital` symbol category (clock, gates NOT / AND / OR / NAND / NOR / XOR / XNOR, 3-input gates, latches, flip-flops, counter, registers, shift register, LFSR, multiplexers, adders...) and the models `AND3`, `OR3`, `NAND3`, `NOR3`.
-- **Buses:** a wire or pin named `D[0:7]` is a bus of 8 lines. Drawing, width check between pins and wires, and the generated netlist (list of nodes) are supported.
-- **Mixed-signal converters:** `ADC` / `DAC` symbols and the models `ADC_analog`, `DAC_analog`, `ADC_clocked`, `DAC_clocked`, with an 8-bit ADC, bus and DAC demo.
-- **New symbols:** Timer 555, Comparator, and LEDs (Red, Green, Blue, Yellow) with the `LED` model.
-- **Symbol editor:** new *Closed path* tool (filled polygon with curved segments).
-- **Wire name label:** *Show name* option in the wire properties.
-- **New demos:** astable 555, comparator with hysteresis, relaxation oscillator, Hartley and Colpitts oscillators, logic gates with switches and LEDs (live), 8-bit ADC and DAC with a bus.
-
-### Changed
-- **Panels:** *List of elements* and *Live simulation* open at the top left like *Symbols library*; Properties stays on the right. Better panel widths, and the symbols library height follows the window.
-- **Live simulation:** *Step* and *Speed* are saved in the circuit file.
-
-### Fixed
-- **Copy / Cut / Paste:** the context-menu items now work, and copying inside a text box (dialogs, Explorer rename) no longer copies the circuit.
-- **Selection box and pin names:** the box of parts containing arcs (XOR, XNOR) and its margins are symmetric; pin names are placed correctly.
-- **Junction dots** follow the z-order of the wires.
-
-**v0.5.0**
-
-### Added
-- **Switches and relays:** manual switches (SPST, SPDT), voltage- and current-controlled switches (`Switch`, `SwitchV`, `SwitchI`) and relays (SPST, SPDT) with their symbols and models. The switch widgets have a *Line width* property.
-- **New symbols:** Zener Diode, Tunnel Diode and Diode Bridge (the `DiodeBridge` model is built with the new `subcircuit()`).
-- **New demos:** RC charge / discharge with SPDT and SPST switches (live), a full-wave bridge rectifier fed by a transformer (with discrete diodes and with the Diode Bridge), Zener DC sweep and clipper, and two tunnel diode oscillators. Each demo has a detailed HTML note.
-
-### Changed
-- **Better wire (net) editing:**
-  - Moving a part keeps its wires attached to the pins; a wire that is no longer straight is broken into horizontal / vertical segments.
-  - A dragged wire point never leaves a diagonal segment.
-  - Two wires that meet end to end become one wire.
-  - Junction dots are drawn where a branch really leaves the other wire, and take the colour of the wire.
-  - **Esc** or the **right mouse button** ends the wire being drawn, and the wire tool stays active for the next wire.
-
-### Fixed
-- Live simulation of digital models (relays, gates, flip-flops, counters): the digital part was never stepped, so a digital model did not change state.
-- A simulation could fail at start when the opened folder contained a Python installation or a copy of installed packages (`numpy`, `scipy`, compiled `.pyd` files).
-
-**v0.4.0**
-
-### Added
-- **Live simulation:** run a circuit with Python while you operate it. Switches, push buttons, sliders and rotary knobs change model parameters; LEDs, 7-segments, gauges, bars, value displays, polygon segments and scopes show the results. Step and speed (real time) are adjustable, with Pause and Reset.
-- **Live widgets** drawn in the symbol editor and bound to a parameter, signal or pin of the model, including SPST / SPDT / push switches and the automatic switch and automatic transfer switch for relay circuits.
-- Optional `def live(self)` in a model, called after every accepted step to write output parameters for the widgets.
-- Demos in `demo/live/`: Live Demo and Relay Circuit.
-
-**v0.3.1** 
-
-1. Updated PyAMS extension for VS Code.
-1. Updated **PyAMS software** ([pyams.sf.net](https://pyams.sf.net)).
-2. Updated **PyAMS library**.
-3. Updated **PyAMS models**.
-4. **Documentation Enhancements:** Updated the official documentation ([Read the Docs](https://pyams-lib.readthedocs.io/en/latest/)).
-
-### Added
-- Added new demo circuits: half-wave rectifier, common-emitter amplifier, inverting amplifier, DIAC Relaxation Oscillator, and RLC Band-Pass Filter.
-- Added support for rendering math formulas in HTML notes using KaTeX (fully functional offline under webview CSP).
-- Added project `.sym` files to the symbols panel list (appended after library models, named "Project" or "Project/sub...").
-- Added automatic inclusion of project folders containing `.py` files to `PYTHONPATH` when running a circuit.
-
-### Changed
-- **Major Architecture Change:** All analyses now run exclusively through the native PyAMS engine.
-- "PyAMS Circuit" across the user interface.
-- Updated DC operating point analysis to use native PyAMS methods (`startPyAMSOp`/`stopPyAMSOp`), removing legacy `parseSpiceResults_` and `execOp` functions.
-- Updated drawing area and grid colors to align with the new PyAMS logo.
-- Improved the HTML editor and optimized HTML notes to display as thumbnails with Home zoom.
-- Standardized time unit labels on schematics (e.g., "Sec", "sec", "seconds" are now uniformly displayed as "s").
-
-
-### Fixed
-- Fixed an issue where project models were not found when the project directory was located inside the extension folder.
-- Fixed symbol linking in the "Select Model" dialog to correctly preserve the origin of chosen project models and generate accurate import statements (e.g., `from MyResistor import MyResistor`).
-- Fixed a missing `break` statement in `OPCheck` within the properties dialog.
-
-
-## Key Features
-- **Graphical Schematic Designer:** Intuitive interface for drawing and designing circuit schematics.
-- **Advanced Simulation Engine:** Powered by **pyams.lib** for accurate analog and mixed-signal circuit simulations (DC, AC, Transient, digital and mixed-signal).
-- **Interactive Waveform Viewer:** Visualize and analyze simulation results with an interactive graph viewer, featuring PNG export capabilities and a logic waveform viewer for digital signals.
-- **Extensive Component Library:** Includes a wide range of **pyams.models**  (BJT, MOSFET, JFET, Diodes, OP-AMPs, and more).
-- **Cross-Platform:** Built with ElectronJS, offering a seamless experience on Windows and Linux.
+- **Schematic editor** for `.dcs` circuits: wires, buses (`D[0:7]`), probes, copy and paste, undo and redo, notes in HTML with formulas in LaTeX (KaTeX works offline).
+- **Symbol editor** for `.sym` files: draw a symbol and bind it to a Python model.
+- **Analyses:** operating point, DC sweep, transient and AC, with parameter sweeps.
+- **Live simulation:** switches, push buttons, sliders and knobs change the parameters while the circuit runs; LEDs, 7-segment displays, gauges and scopes show the result.
+- **Analog, digital and mixed-signal models:** passive elements, sources, diodes, BJT, MOSFET, JFET, op-amps, switches and relays, logic gates, flip-flops, counters, ADC and DAC. About 70 Python models and 90 symbols are included.
+- **Waveform viewer** with zoom and hover values, a logic waveform viewer for digital signals, and export to PNG and CSV.
+- **Open Python Model:** right-click a symbol to open the Python file of its model beside the schematic.
+- **Python support for your own models:** `from pyams.lib import model, signal, param` is recognised in the Python files of your project (completion, hover help and no false warnings).
+- **35 ready-to-run examples** in the `demo` folder of the extension, each with a note that explains it.
 
 ## Installation
-1. Open VS Code
-2. Go to Extensions (Ctrl+Shift+X)
-3. Search for "PyAMS"
-4. Click Install
+
+1. Open VS Code and go to Extensions (`Ctrl+Shift+X`).
+2. Search for **PyAMS** and click **Install**.
+3. Install **Python 3** with `numpy` and `matplotlib` if you do not have them yet:
+
+   ```bash
+   pip install numpy matplotlib
+   ```
+
+The extension runs the simulations with the first Python it finds on your computer: `python`, `py -3` or `python3`, in this order. It carries the PyAMS library and its models, so you do not need to install `pyams-lib` to use the editor.
 
 ## Usage
-1. Open PyAMS from the Activity Bar
-2. Create a new schematic
-3. Add components from the library
-4. Run simulation and view waveform results
+
+1. Create a file with the extension `.dcs` (for example `rc.dcs`) and open it: the schematic editor starts.
+2. Add components from the **Symbols library** and draw the wires.
+3. Set the parameters of each part (for example `R=1KΩ`, `C=1uF`).
+4. Choose an analysis, set its times or frequencies, and run it. The waveforms appear in the viewer.
+
+To try a circuit that already works, open one of the files of the `demo` folder of the extension.
+
+### Your own models
+
+A model is a short Python class. Create it in your project, draw a symbol for it in a `.sym` file, and the symbol appears in the library as *Project*. The commands below make VS Code understand the PyAMS library in the Python files of your project; open the Command Palette (`Ctrl+Shift+P`):
+
+| Command | What it does |
+| --- | --- |
+| `PyAMS: Recognise pyams.lib in the project's Python files` | adds the PyAMS library to the search paths of the workspace (`python.analysis.extraPaths`) |
+| `PyAMS: Stop recognising pyams.lib in the project's Python files` | removes it |
+
+## News
+
+**v0.9.0.** The version number is aligned with PyAMS software 0.9.0. No other change in the extension. The history of all versions is in the [change log](CHANGELOG.md).
 
 ## Requirements
-- VS Code 1.70.0 or higher
 
-## Document
-- https://pyams-lib.readthedocs.io
+- Visual Studio Code 1.74 or newer
+- Python 3 with `numpy` and `matplotlib` (the interpreter is found automatically, as described above)
+
+## Documentation and help
+
+- Documentation of the library, models and examples: [pyams-lib.readthedocs.io](https://pyams-lib.readthedocs.io/en/latest/)
+- Website and downloads: [pyams.sf.net](https://pyams.sf.net)
+- Problems and feature requests: [github.com/d-fathi/PyAMS/issues](https://github.com/d-fathi/PyAMS/issues)
+
+## About this folder
+
+This is the VS Code extension of the [PyAMS repository](../../README.md). The same editor is used by the [PyAMS software](../software) (the folder `media/` is a copy: a correction made in one must be copied to the other), and the simulation engine is the [PyAMS library](../pypi-package).
+
+| File or folder | Content |
+| --- | --- |
+| `extension.js`, `pyamsEditor.js` | the extension and the custom editors for `.dcs` and `.sym` |
+| `pythonSupport.js` | Python completion for the project's models |
+| `librarySync.js`, `symbolsSync.js`, `modelOpen.js` | library of models and symbols, *Open Python Model* |
+| `media/` | the PyAMS CAD shown in the editor (webview) |
+| `pyams/`, `symbols/`, `data.json` | the PyAMS Python library with its models, the symbol library |
+| `demo/` | examples |
+
+To run the extension from source, open this folder in VS Code and press `F5`. To make the package: `npx @vscode/vsce package`.
+
+## Support PyAMS
+
+PyAMS is free and open source. If it is useful to you, you can support its development on [Patreon](https://www.patreon.com/PyAMS). Thank you!
 
 ## License
-MIT License - See LICENSE file for details
 
-## Support
-For issues and feature requests, please visit: https://github.com/d-fathi/PyAMS/issues
+MIT License. See the [LICENSE](LICENSE) file. &copy; D.Fathi 2017-2026
