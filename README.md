@@ -1,4 +1,3 @@
-
 # PyAMS
 PyAMS: Python for Analog and Mixed Signals
 
@@ -10,10 +9,10 @@ PyAMS: Python for Analog and Mixed Signals
 
 <p align="center">
  
- <a href="#News">
+ <a href="#news">
     <img src="https://img.shields.io/badge/Version-0.9.0-blue" alt="v0.9.0">
  </a>
-  <a href="#Installation">
+  <a href="#installation">
       <img src="https://img.shields.io/badge/Python->=3-blue" alt="Python 3+">
   </a>
     
@@ -22,76 +21,165 @@ PyAMS: Python for Analog and Mixed Signals
   </a>
   
   <a href="https://www.patreon.com/PyAMS">
-      <img src="https://img.shields.io/badge/Support-PyAMS-orange?logo=patreo" alt="Support PyAMS">
+      <img src="https://img.shields.io/badge/Support-PyAMS-orange?logo=patreon" alt="Support PyAMS">
   </a>
 </p>
 
+**PyAMS software** is a free desktop application for drawing electronic circuits and simulating them with Python. You draw the schematic, press a button, and read the waveforms. The behaviour of every component is a short Python model that you can open, read and change, so the same tool serves students, teachers and engineers who build their own models.
 
-**************
-What is PyAMS?
-**************
+<p align="center">
+  <img src="images/editor.webp" width="860" alt="PyAMS software: schematic editor with a circuit and its notes">
+</p>
 
+## Contents
 
-**PyAMS** (*Python for Analog and Mixed Signals*) is an open-source computer-aided design (CAD) system for Python-based circuit simulation. It is built on the `pyams_lib` library, which simplifies the **simulation of electronic circuits** and the **modeling of analog elements**, and it adds a graphical environment with custom-designed symbols.
-
-## Two ways to use PyAMS
-
-There are two ways to use PyAMS:
-
-- As a **Python library** (`pyams-lib`), installed with pip.
-- Inside the **CAD system** (the PyAMS application or the VS Code extension).
-
-| Feature | Python library | CAD system |
-| :--- | :--- | :--- |
-| **What it is** | The `pyams-lib` package, used from your own Python scripts | The PyAMS application, or the PyAMS extension for VS Code |
-| **Install** | `pip install pyams-lib` | Download from https://pyams.sf.net, or install the extension in VS Code |
-| **You work with** | Python code: models, circuit, analysis | Schematics, symbols, and a waveform viewer |
-| **Results** | NumPy arrays, `matplotlib` plots | Interactive Plotly waveforms |
-| **The library** | Installed by pip | Already included (only `numpy` and `matplotlib` are needed) |
-
-Both use the same `pyams` library and the same models, so a model written for one works in the other. See the `installation` documentation for details.
+- [News](#news)
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [Examples](#examples)
+- [Other ways to use PyAMS](#other-ways-to-use-pyams)
+- [Repository](#repository)
+- [Documentation](#documentation)
+- [Publications](#publications)
+- [Support PyAMS](#support-pyams)
+- [License](#license)
 
 ## News
 
-**v0.8.0 (Current)**
+**v0.9.0**
 
-### Added
-- **Open Python Model:** right-click a symbol and choose `Open Python Model` to open the Python file of its model (library or project) in the built-in Python editor (a single window with one tab per model), on the line of its `class`. The editor colours the Python syntax and shows syntax errors and undefined names while you type (underlined in the code, listed at the bottom; click one to go to it); `Ctrl+S` saves. The editor has its own File/Edit menus (New Model, Open, Save As, Find/Replace, Go to Line, Comment, Next Problem), and `Tools > New Python Model...` (`Ctrl+Shift+M`) creates a model from an analog, digital or blank template. In the symbol editor, under `Model.name` of the properties panel, `Edit Model (.py)` opens the model of the symbol and `New Model...` creates one in the project folder and sets it as the model of the symbol.
-- **LED glow:** the Red, Green, Blue and Yellow LEDs now glow while current flows (a soft halo on the triangle and the light arrows, in the colour of the LED). The glow can be added to any symbol in the symbol editor: `Glow when lit` and `Glow size` on a live polygon, `Glow with live shape` on the other shapes.
-- **New demos:** `Chua's Circuit with Op-amps` (double-scroll chaotic oscillator), `555 Monostable` (one-shot, T = R C ln 3) and `UJT Relaxation Oscillator`. Their notes write the equations with KaTeX.
+- **New layout.** One icon row above the tabs: *File* (New, Open, Save, Save As, Close), *Edit* (Undo, Redo, Cut, Copy, Paste) and the drawing tools of the active schematic or symbol. Icons are enabled only when they can be used. The side panels (Symbols, Properties, List of elements, Live simulation) are docked on the left beside the drawing, and the rulers use the colours of the application.
+- **Python Manager** (`Tools > Python Manager...`). Download a compressed Python (latest, 3.14, 3.13 or 3.12, from a URL or from a file on your disk), unpack it into the application folder and use it as the interpreter. Install, remove and list packages with pip, `numpy` and `matplotlib` in one click.
+- Clicking an element of a file you just opened no longer marks it as modified; tabs no longer move when the mouse reaches them.
+- *Support PyAMS* links in the Help menu, the Start page and the About window.
 
-### Changed
-- `Logic Gates with Switches and LEDs` uses the new glowing LEDs.
+The full history is in the [change log](src/software/CHANGELOG.md).
 
+## Features
 
+- **Schematic capture** with wires, buses (`D[0:7]`), junctions, labels, probes, copy and paste, undo and redo, rotation and flipping.
+- **Symbol design.** Draw your own symbols (lines, rectangles, ellipses, arcs, polygons, closed paths, pins, text) and bind each one to a Python model.
+- **Analyses.** Operating point, DC sweep, transient (time domain) and AC (frequency domain), with parameter sweeps.
+- **Live simulation.** Run a circuit while you operate it: switches, push buttons, sliders and knobs change the parameters; LEDs, 7-segment displays, gauges and scopes show the result.
+- **Analog and mixed-signal models.** Resistors, capacitors, inductors, transformers, diodes (Zener, tunnel, LED), BJTs, MOSFETs, op-amps, switches and relays, sources, logic gates, flip-flops, counters, ADC and DAC. More than 90 models ship with the application.
+- **Waveform viewer.** Interactive plots with zoom, hover values, logic waveforms for digital signals, and export to PNG and CSV.
+- **Built-in Python editor** to write and test models, with *Open Python Model* from the schematic.
+- **Notes in HTML** inside the circuit, with formulas written in LaTeX (KaTeX works offline).
+- **Python Manager** to install a private Python and its packages from inside the application.
+- Windows and Linux. Open source, MIT licence.
 
-## Key features
+## Screenshots
 
-- **Free and open source**, distributed under the MIT license.
-- **Analyses:**
-  1. **DC analysis:** steady-state operating point and DC sweeps.
-  2. **Transient (time-domain) analysis:** behavior of the circuit over time.
-  3. **AC (frequency-domain) analysis:** small-signal frequency response (magnitude and phase).
-- **Interactive visualization** of the results with a Plotly-based waveform viewer, or with `matplotlib` when working directly in Python.
-- **Behavioral modeling:** write your own analog elements as Python classes and use them in custom circuit designs.
-- **Easy to use:** a simple interface for engineers, researchers, and students, with robust simulation of analog and mixed-signal systems.
+| Start page | Simulation |
+|:---:|:---:|
+| <img src="images/start.webp" alt="Start page" width="420"> | <img src="images/simulate.webp" alt="Transient analysis" width="420"> |
+| **Symbol editor** | **Python editor** |
+| <img src="images/symbol.webp" alt="Symbol editor" width="420"> | <img src="images/pyeditor.webp" alt="Python editor for models" width="420"> |
 
-## Related projects
+## Installation
 
-- **Documentation:** https://pyams-lib.readthedocs.io/
-- **Source code:** https://github.com/d-fathi/pyams
-- **Package on PyPI:** https://pypi.org/project/pyams-lib/
-- **Circuit design with a graphical (CAD) front-end:** https://pyams.sf.net/
+1. **Install Python 3** with `numpy` and `matplotlib`. The simulations run in Python. If you do not have it, the application can install one for you: `Tools > Python Manager...`.
+2. **Download PyAMS software** from [SourceForge](https://sourceforge.net/projects/pyams/):
+   - **Windows:** the installer (Setup, x64), or the portable version (unzip and run `PyAMS.exe`). If Windows SmartScreen warns about an unknown publisher, click *More info* then *Run anyway*.
+   - **Linux:** the AppImage (`chmod +x PyAMS-*.AppImage && ./PyAMS-*.AppImage`) or the `.deb` package (`sudo apt install ./pyams-*.deb`).
+3. Start PyAMS. `Tools > Check Python Environment` tells you whether the interpreter and its packages are found; `Tools > Python Manager...` fixes what is missing.
+
+**Run from source** (needs [Node.js](https://nodejs.org/)):
+
+```bash
+cd src/software
+npm install
+npm start
+```
+
+## Quick start
+
+1. **New Circuit** on the Start page (`Ctrl+N`).
+2. Open the **Symbols library** and place a source, a resistor and a capacitor. Draw the wires with the *Wire* tool.
+3. Double-click a part to set its parameters (for example `R=1KΩ`, `C=1uF`).
+4. Choose the analysis (*Time Domain*), set the start, stop and step times, and press **Run**.
+5. Pick the signals to display in the waveform viewer.
+
+Or open one of the examples from the Start page and press **Run**.
+
+## Examples
+
+The application ships with ready-to-run circuits, each with a note that explains it:
+
+- **Rectifiers and filters:** half-wave and full-wave rectifiers, diode bridge with transformer, RC transient, RLC band-pass, Chebyshev low-pass filter.
+- **Amplifiers:** common-emitter amplifier, inverting amplifier, current mirror.
+- **Oscillators and timers:** 555 astable and monostable, op-amp astable, relaxation oscillators (DIAC, UJT, comparator), Hartley, Colpitts, MOSFET ring oscillator, Chua's circuits (BJT and op-amp), tunnel-diode oscillator.
+- **Nonlinear and threshold circuits:** Schmitt triggers, Zener clipper and DC sweep.
+- **Digital and mixed signal:** counter with flip-flops and wave viewer, 8-bit ADC and DAC with a bus (clocked and with digital models).
+- **Live simulation:** switches, LEDs, relays and widgets you can operate while the simulation runs.
+
+## Other ways to use PyAMS
+
+The application is the easiest way to start. The same engine is available in two other forms:
+
+- **PyAMS extension for Visual Studio Code.** Schematic capture, symbol design and simulation inside VS Code. See [`src/vscode-extension`](src/vscode-extension).
+- **PyAMS library for Python** ([`pyams-lib` on PyPI](https://pypi.org/project/pyams-lib/)). Describe the circuit in a script and plot the results with `matplotlib`:
+
+  ```bash
+  pip install pyams-lib
+  ```
+
+  ```python
+  from pyams.lib import circuit
+  from pyams.models.TrapezoidVoltage import TrapezoidVoltage
+  from pyams.models.Resistor import Resistor
+  from pyams.models.Capacitor import Capacitor
+
+  cir = circuit()
+  cir.addElements({
+      'V1': TrapezoidVoltage('in', '0'),
+      'R1': Resistor('in', 'out'),
+      'C1': Capacitor('out', '0'),
+  })
+  cir.elements['V1'].setParams('V0=0V V1=5V Tr=10us Tf=10us')
+  cir.elements['V1'].setParams('Tw=5ms T=10ms')
+  cir.elements['R1'].setParams('R=1KΩ')
+  cir.elements['C1'].setParams('C=1uF')
+  cir.setOutPuts('in', 'out')
+  cir.analysis(mode='tran', start=0, stop=0.02, step=1e-5)
+  cir.run()
+  cir.plot()
+  ```
+
+## Repository
+
+```
+PyAMS/
+├── src/
+│   ├── software/          PyAMS software (Electron application)   <-- main product
+│   ├── vscode-extension/  PyAMS extension for Visual Studio Code
+│   └── pypi-package/      PyAMS library for Python (pyams-lib)
+├── images/                pictures used by this page
+└── README.md
+```
+
+## Documentation
+
+- Documentation, models and examples: [pyams-lib.readthedocs.io](https://pyams-lib.readthedocs.io)
+- Website and downloads: [pyams.sf.net](https://pyams.sf.net)
+- Report a problem or ask for a feature: [Issues](https://github.com/d-fathi/PyAMS/issues)
+
+## Publications
+
+Articles published about PyAMS (click a DOI to open the article):
+
+1. [10.3906/elk-1601-156](https://doi.org/10.3906/elk-1601-156) (2016)
+2. [10.18178/ijeetc.10.4.233-242](https://doi.org/10.18178/ijeetc.10.4.233-242) (2021)
+3. [10.1007/s10825-026-02536-1](https://doi.org/10.1007/s10825-026-02536-1) (2026)
+
+If PyAMS helps your research or teaching, please cite these articles.
+
+## Support PyAMS
+
+PyAMS is free and open source. If it is useful to you, you can support its development on [Patreon](https://www.patreon.com/PyAMS). Thank you!
 
 ## License
 
-PyAMS is free software distributed under the **MIT** license.
-
-
-
-
-
-
-
-
-
+[MIT License](LICENSE) &copy; D.Fathi 2017-2026
