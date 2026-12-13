@@ -40,6 +40,7 @@ __pycache__/
 *$py.class
 *.so
 *.pyd
+*.pyc
 .Python
 .venv/
 venv/
@@ -74,6 +75,7 @@ pip-wheel-metadata/
 *.tgz
 *.tar.xz
 *.tar.bz2
+*.pyc
 
 # ---- Editors and IDEs ---------------------------------------------------------
 .idea/

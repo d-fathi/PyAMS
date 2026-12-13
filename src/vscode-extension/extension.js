@@ -12,7 +12,7 @@ function activate(context) {
         PyAMSEditorProvider.register(context, 'pyamsEditor.symEditor', 'sym')
     );
     
-    // تسجيل Custom Editor لملفات .dcs
+ 
     context.subscriptions.push(
         PyAMSEditorProvider.register(context, 'pyamsEditor.dcsEditor', 'dcs')
     );
