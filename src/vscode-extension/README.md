@@ -16,6 +16,21 @@
 
 > **Prefer a stand-alone application?** The same editor and simulator are available as the **PyAMS software** for Windows and Linux, with its own Python Manager: [pyams.sf.net](https://pyams.sf.net).
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/d-fathi/PyAMS/main/images/screenshots/circuit-boost-converter.png" alt="Boost converter: schematic, waveforms and the note that explains the circuit">
+  <br><em>A circuit, its waveforms and the note that explains it.</em>
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/d-fathi/PyAMS/main/images/screenshots/circuit-ujt-oscillator.png" alt="UJT relaxation oscillator with the symbols library open">
+  <br><em>Symbols library and a transient analysis (dark theme).</em>
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/d-fathi/PyAMS/main/images/screenshots/symbol-editor.png" alt="Symbol editor with the model selection dialog">
+  <br><em>Symbol editor: draw a symbol and bind it to a Python model.</em>
+</p>
+
 ## Features
 
 - **Schematic editor** for `.dcs` circuits: wires, buses (`D[0:7]`), probes, copy and paste, undo and redo, notes in HTML with formulas in LaTeX (KaTeX works offline).
