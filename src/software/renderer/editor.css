@@ -110,3 +110,9 @@ html, body {
 #symbolsPanelHeader, #propertiesPanelHeader, #nodeSelectorDialogHeader, #livePanel .lp-head {
     cursor: default !important; border-radius: 0 !important;
 }
+
+/* ===== Rulers in the colours of the application (the drawing code paints them light gray / black) ===== */
+#areaB svg rect, #areaC svg rect { fill: #ecd9a6 !important; stroke: #cdb283 !important; stroke-width: 1px !important; }
+#areaB svg path, #areaC svg path { stroke: #8a6a3a !important; }
+#areaB svg text, #areaC svg text { fill: #42290e !important; }
+#areaA { background-color: #ecd9a6 !important; border-right: 1px solid #cdb283; border-bottom: 1px solid #cdb283; box-sizing: border-box; }
