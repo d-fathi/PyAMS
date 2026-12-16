@@ -30,9 +30,9 @@ function opAnalysis() {
         if (signals.indexOf(n) < 0) signals.push(n);
     });
 
-    drawing.runOpCheck(generateCodePyofCircuit(), signals).then(function (result) {
+    drawing.runOpCheck(generateCodePyofCircuit(), signals, { autoStart: true }).then(function (result) {
         var values = {};
-        ((result && result.nodes) || []).concat((result && result.currents) || []).forEach(function (e) {
+        ((result && result.nodes) || []).concat((result && result.currents) || [], (result && result.voltages) || []).forEach(function (e) {
             values[e.name] = e;
         });
         probes.forEach(function (p) {
