@@ -783,6 +783,7 @@ function formulaSelect() {
                     { label: "Pos.y", type: "number", value: parseInt(mtable.select.getAttribute("y")) },
                     { label: "Font.size", type: "number", value: parseInt(mtable.select.getAttribute("fsize")) || 12 },
                     { label: "Color", type: "color", value: mtable.select.getAttribute("color") || "#000000", color: mtable.select.getAttribute("color") || "#000000" },
+                    { label: "Rotate with symbol", type: "dropdown", options: ["No", "Yes"], value: mtable.select.getAttribute("rotwith") == "1" ? "Yes" : "No" },
                     { label: "LaTeX", type: "Button", value: 'Edit', setClick: 'openEditFormula' }
                 ]
             }
@@ -799,6 +800,9 @@ function modifiedFormula() {
     mtable.select.setAttribute("y", rows[1].value);
     mtable.select.setAttribute("fsize", Math.max(6, parseInt(rows[2].value) || 12));
     mtable.select.setAttribute("color", rows[3].value);
+    var turnOn = rows[4].value == "Yes";
+    mtable.select.setAttribute("rotwith", turnOn ? "1" : "0");
+    if (!turnOn) mtable.select.setAttribute("rot", "0");
     renderFormula(mtable.select);
     deleteEllipseMS(mtable.resize);
     mtable.resize.updateSlect();

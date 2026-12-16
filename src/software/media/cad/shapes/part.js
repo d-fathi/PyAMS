@@ -21,6 +21,14 @@ function newPart(self, part) {
     for (var i = 0; i <= collection.length - 1; i++) {
         var elem = collection[i];
         switch (elem.getAttribute("name")) {
+        case "formula":
+            var x = parseInt(elem.getAttribute("x"));
+            var y = parseInt(elem.getAttribute("y"));
+            xmin = Math.min(x, xmin);
+            ymin = Math.min(y, ymin);
+            xmax = Math.max(x + parseInt(elem.getAttribute("width")), xmax);
+            ymax = Math.max(y + parseInt(elem.getAttribute("height")), ymax);
+            break;
         case "rect":
         case "image":
         case "liveWidget":
@@ -115,6 +123,10 @@ function newPart(self, part) {
             elem.setAttribute("x", x - xmin);
             elem.setAttribute("y", y - ymin);
             modifedSizeLiveWidget(elem);
+            break;
+
+        case "formula":
+            formulaSetPos(elem, parseFloat(elem.getAttribute("x")) - xmin, parseFloat(elem.getAttribute("y")) - ymin);
             break;
 
         case "ellipse":
@@ -372,6 +384,10 @@ function rotatePartRaw() {
 
                     break;
 
+                case "formula":
+                    formulaTranspose(e);
+                    break;
+
                 case "text":
                     rotateText(e);
                     break;
@@ -513,6 +529,10 @@ function flipHorizontalPartRaw() {
 
                     break;
 
+                case "formula":
+                    formulaMirror(e, w, 0);
+                    break;
+
                 case "text":
                     rotateHText(e,w);
                     break;
@@ -627,6 +647,10 @@ function flipVerticallyPartRaw() {
                     e.setAttribute("y", Math.abs(y - h + height));
                     liveWidgetOp(e, 'V');
 
+                    break;
+
+                case "formula":
+                    formulaMirror(e, 0, h);
                     break;
 
                 case "text":

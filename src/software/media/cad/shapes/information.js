@@ -161,7 +161,16 @@ function cratInfoRect(self) {
         self.svgElem.appendChild(newElement);
         var element = document.getElementById(setId);
     }
-  if (self.setElement.getAttribute("name")=='probe')
+  if (self.setElement.getAttribute("name")=='formula')
+ {
+	var elem=self.setElement;
+	var x = parseInt(elem.getAttribute("x"))-2;
+	var y = parseInt(elem.getAttribute("y"))-2;
+	var w = parseInt(elem.getAttribute("width"))+4;
+	var h = parseInt(elem.getAttribute("height"))+4;
+	var points = [{x: x, y: y}, {x: x+w, y: y}, {x: x+w, y: y+h}, {x: x, y: y+h}, {x: x, y: y}];
+
+ } else if (self.setElement.getAttribute("name")=='probe')
  {
 	 		var elem=self.setElement;
             var x = parseInt(elem.getAttribute("x"))-2;
@@ -489,6 +498,7 @@ function information(self) {
         break;
 
     case "probe":
+    case "formula":
     case "part":
         cratInfoRect(self);
         break;
