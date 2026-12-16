@@ -391,7 +391,7 @@ self.getPyAMSCircuitEditor = function(data, onSubmit, onCancel) {
 };
 
 //****************check circuit by pyams.lib**********************************************************//
-self.runOpCheck = function(data, signals) {
+self.runOpCheck = function(data, signals, options) {
     return new Promise((resolve, reject) => {
         if (typeof opAnalysisDialog === 'undefined' || !opAnalysisDialog) {
             opAnalysisDialog = new fOpAnalysisDialog(self);
@@ -408,6 +408,7 @@ self.runOpCheck = function(data, signals) {
 
         opAnalysisDialog.initData(data, signals);
         opAnalysisDialog.show();
+        if (options && options.autoStart) opAnalysisDialog.startAnalysis();
     });
 };
 

@@ -2,6 +2,11 @@
 
 All notable changes to PyAMS will be documented in this file.
 
+## [1.0.0] - in development
+
+### Fixed
+- Probe **OP Run**: a probe on the voltage of an element (`R1.V`, `R2.V`...) showed no value, because the operating point returned only node voltages and element currents. It now also returns the voltage of every element. The analysis starts at once when Run is pressed (no need to press Check Circuit first); press OK to write the values on the probes.
+
 ## [0.9.0] - 2026-12-11
 
 ### Fixed
@@ -15,6 +20,7 @@ All notable changes to PyAMS will be documented in this file.
 - Docked layout in the standalone app: the toolbar is a full-width bar that stays visible at the top, and the four side panels (Symbols, Properties, List of elements, Live Simulation) are columns docked on the left, beside the drawing, which shrinks to the remaining width. Several panels open side by side (Shift/Ctrl + click). The VS Code extension keeps its floating panels.
 
 ### Changed
+- The rulers (with their numbers) use the colours of the application instead of light gray and black.
 - `Support PyAMS on Patreon` link in the Help menu, on the Start page and in the About window.
 - Plot dialog: the background option `VS Code theme` is called `Local theme` in the standalone app.
 - Tabs keep their size when the mouse is over them (the "modified" dot and the close button share one place).
