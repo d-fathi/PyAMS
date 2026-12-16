@@ -47,6 +47,7 @@ function creatLimiteOfSelect(self) {
 		case "liveScope":
 		case "liveWidget":
 		case "analysis":
+		case "formula":
             var x = parseInt(elem.getAttribute("x"));
             var y = parseInt(elem.getAttribute("y"));
             var w = parseInt(elem.getAttribute("width"));
@@ -210,6 +211,7 @@ function itElemSelectByRect(x, y, xo, yo, elem) {
 	case "liveScope":
 	case "liveWidget":
 	case "analysis":
+	case "formula":
         rect.push({
             x: parseInt(elem.getAttribute("x")),
             y: parseInt(elem.getAttribute("y"))
@@ -262,6 +264,7 @@ function saveInArrayElemSelectByRect(self, elem) {
 	case 'liveScope':
 	case 'liveWidget':
 	case 'analysis':
+	case 'formula':
     case 'text':
     case 'param':
     case '.param':
@@ -328,6 +331,7 @@ function moveElemGroup(self) {
 			case "liveScope":
 			case "liveWidget":
 			case "analysis":
+			case "formula":
                 elem.setAttribute("x", pos.x + dx);
                 elem.setAttribute("y", pos.y + dy);
                 elem.setAttribute('transform', "translate(" + (pos.x + dx) + "," + (pos.y + dy) + ")");
@@ -391,6 +395,7 @@ function upElemGroup(self) {
 			case 'liveScope':
 			case 'liveWidget':
 			case 'analysis':
+			case 'formula':
             case 'text':
             case 'param':
             case '.param':

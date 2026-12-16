@@ -47,6 +47,7 @@ function getType(self) {
 
 	case "probe":
 	case "analysis":
+	case "formula":
 	    self.type=4;
 	    self.length = 0;
         break;

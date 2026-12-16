@@ -76,6 +76,7 @@ width: fit-content;
 #btnBus { --icon-color: #6ee7b7; }
 #btnPlaceComponent { --icon-color: #ec5656; }
 #btnText { --icon-color: #e65ea9; }
+#btnFormula { --icon-color: #e65ea9; }
 #btnRectangle { --icon-color: #6642f5; }
 #btnEllipse { --icon-color: #6642f5; }
 #btnArc { --icon-color: #6642f5; }
@@ -191,6 +192,9 @@ body.innerHTML = `
  <div class="toolbar-group" id="grpComponent">
    <button class="toolbar-btn" id="btnText" title="Text (T)">
      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
+   </button>
+   <button class="toolbar-btn" id="btnFormula" title="Formula (F)">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4H7.5L12 12l-4.5 8H18"/></svg>
    </button>
  </div>
  <div class="toolbar-group">
@@ -555,6 +559,7 @@ document.getElementById('btnPath').addEventListener('click',  () =>{self.activeB
 document.getElementById('btnArc').addEventListener('click',  () =>{self.activeBtnById('btnArc'); addShape('arc'); });
 document.getElementById('btnAV').addEventListener('click',  () =>{self.activeBtnById('btnAV'); addShape('probe'); });
 document.getElementById('btnText').addEventListener('click',  () =>{self.activeBtnById('btnText'); addShape('text');});
+document.getElementById('btnFormula').addEventListener('click',  () =>{self.activeBtnById('btnFormula'); addShape('formula');});
 document.getElementById('btnPin').addEventListener('click',  () =>{self.activeBtnById('btnPin'); addShape('pin'); });
 document.getElementById('btnReference').addEventListener('click',  () =>{self.activeBtnById('btnReference'); addShape('ref'); });
 document.getElementById('btnParameter').addEventListener('click',  () =>{self.activeBtnById('btnParameter'); addShape('param'); });
@@ -622,7 +627,7 @@ const toolButtons = [
   'btnRotate', 'btnFlipVertical', 'btnFlipHorizontal',
   'btnModel', 'btnCommand',
   'btnHTML', 'btnAnalysis', 'btnAV', 'btnScope',
-  'btnSubBlock', 'btnWidget', 'btnPath'
+  'btnSubBlock', 'btnWidget', 'btnPath', 'btnFormula'
 ];   
 
 const toolNames = [
@@ -712,6 +717,7 @@ document.addEventListener('keydown', (e) => {
     if (key === 'y') { addShape('polygon');}
     if (key === 'r') { addShape('rect');}
     if (key === 't') { addShape('text'); self.activeBtnSelect();}
+    if (key === 'f') { addShape('formula'); self.activeBtnSelect();}
     if (key === 'i') { if(drawing.pageType == 'dcs') return; addShape('pin'); self.activeBtnSelect();}
     if (key === 'k') { if(drawing.pageType == 'dcs') return; addShape('ref'); self.activeBtnSelect();}
     if (key === 'j') { if(drawing.pageType == 'dcs') return; addShape('param'); self.activeBtnSelect();}
