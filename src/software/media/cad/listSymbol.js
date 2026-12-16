@@ -31,6 +31,7 @@ function getPartForList(self, part) {
         case "rect":
         case "image":
         case "liveWidget":
+        case "formula":
             var x = parseInt(elem.getAttribute("x"));
             var y = parseInt(elem.getAttribute("y"));
             var w = parseInt(elem.getAttribute("width"));
@@ -111,6 +112,9 @@ function getPartForList(self, part) {
     for (var i = 0; i <= collection.length - 1; i++) {
         var elem = collection[i];
         switch (elem.getAttribute("name")) {
+        case "formula":
+            formulaSetPos(elem, parseInt(elem.getAttribute("x")) - xmin, parseInt(elem.getAttribute("y")) - ymin);
+            break;
         case "liveWidget":
             elem.setAttribute("x", parseInt(elem.getAttribute("x")) - xmin);
             elem.setAttribute("y", parseInt(elem.getAttribute("y")) - ymin);

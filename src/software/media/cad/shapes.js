@@ -916,7 +916,7 @@ function fshapes(svg, setDrawing, width, height) {
 
 
 
-       var els = document.getElementsByClassName("formula");
+       var els = topFormulas();
         for (var i = els.length-1; i >=0 ; i--){
             if (pointInRect(els[i], self.offset)) {
                   self.setCritElem = els[i];
