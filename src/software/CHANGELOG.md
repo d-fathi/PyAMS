@@ -4,6 +4,9 @@ All notable changes to PyAMS will be documented in this file.
 
 ## [1.0.0] - in development
 
+### Added
+- **Formula** element (toolbar button next to Text, key `F`): a mathematical formula written in LaTeX and drawn with KaTeX (works offline). Double click, or the LaTeX button of the properties panel, opens the editor with a live preview, buttons for the usual symbols, font size and colour. Works in circuits and symbols; copy, paste, selection and move are supported. The file keeps the LaTeX text.
+
 ### Fixed
 - Probe **OP Run**: a probe on the voltage of an element (`R1.V`, `R2.V`...) showed no value, because the operating point returned only node voltages and element currents. It now also returns the voltage of every element. The analysis starts at once when Run is pressed (no need to press Check Circuit first); press OK to write the values on the probes.
 

@@ -12,6 +12,7 @@ function getCircuit() {
       var elem = collection[i];
       switch (elem.getAttribute("name")) {
          case "codeHTML":
+         case "formula":
          case "analysis":
             elem.remove(); 
             break;

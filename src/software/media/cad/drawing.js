@@ -158,6 +158,7 @@ self.getSymbolDescription = function () {
 	    try { liveWidget.initAll(document); } catch (e) { console.error(e); }
         modifiedClassText();
         updateHtmlCode();
+        try { updateAllFormulas(); } catch (e) { console.error(e); }
     }
         
 }
@@ -369,6 +370,16 @@ self.redSymFilesFromWorkSpace = function() {
              listModelsDialog.initData(previousResult);
              listModelsDialog.show();
          };
+
+// *************Get Formula Editor Dialog (LaTeX)*******************************//
+self.getFormulaEditor = function(data, onSubmit, onCancel) {
+    if (typeof formulaDialog === 'undefined' || !formulaDialog) {
+        formulaDialog = new fFormulaDialog(self);
+    }
+    formulaDialog.setCallbacks(onSubmit, onCancel);
+    formulaDialog.initData(data);
+    formulaDialog.show();
+};
 
 // *************Get Code Editor Dialog*******************************//
 self.getCodeEditor = function(code, language, onSubmit, onCancel) {

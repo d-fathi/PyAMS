@@ -66,6 +66,10 @@ function showDescriptionElemSelectInPanel(select) {
 	 	   codeHTMLSelect();
 	 	   break;
 
+		 case 'formula':
+	 	   formulaSelect();
+	 	   break;
+
 			case "polyline":
                 polylineSelect();
                 break;
@@ -181,6 +185,10 @@ function changeSelect() {
 
 	case 'codeHTML':
 	 	  modifiedcodeHTML();
+	 	  break;
+
+	case 'formula':
+	 	  modifiedFormula();
 	 	  break;
 
     case 'text':

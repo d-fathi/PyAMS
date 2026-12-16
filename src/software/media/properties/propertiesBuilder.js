@@ -769,6 +769,41 @@ function modifiedcodeHTML() {
 }
 
 
+//-------Formula description (LaTeX, KaTeX) ------------------------------------------
+function formulaSelect() {
+    defaultData = {
+        header: { title: "Formula", subtitle: "Selected" },
+        sections: [
+            {
+                title: "Basic Properties",
+                collapsed: false,
+                showReset: true,
+                rows: [
+                    { label: "Pos.x", type: "number", value: parseInt(mtable.select.getAttribute("x")) },
+                    { label: "Pos.y", type: "number", value: parseInt(mtable.select.getAttribute("y")) },
+                    { label: "Font.size", type: "number", value: parseInt(mtable.select.getAttribute("fsize")) || 12 },
+                    { label: "Color", type: "color", value: mtable.select.getAttribute("color") || "#000000", color: mtable.select.getAttribute("color") || "#000000" },
+                    { label: "LaTeX", type: "Button", value: 'Edit', setClick: 'openEditFormula' }
+                ]
+            }
+        ]
+    };
+    mtable.type = "formula";
+    propertiesData = JSON.parse(JSON.stringify(defaultData));
+    buildPanel();
+}
+
+function modifiedFormula() {
+    var rows = propertiesData.sections[0].rows;
+    mtable.select.setAttribute("x", rows[0].value);
+    mtable.select.setAttribute("y", rows[1].value);
+    mtable.select.setAttribute("fsize", Math.max(6, parseInt(rows[2].value) || 12));
+    mtable.select.setAttribute("color", rows[3].value);
+    renderFormula(mtable.select);
+    deleteEllipseMS(mtable.resize);
+    mtable.resize.updateSlect();
+}
+
 //--
 
 

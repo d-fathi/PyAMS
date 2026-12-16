@@ -28,7 +28,8 @@
         "SwitchV.sym",
         "SwitchI.sym",
         "Switch SPST.sym",
-        "Switch SPDT.sym"
+        "Switch SPDT.sym",
+        "Integrate.sym"
     ],
     "Semiconductor": [
         "Diode.sym",
