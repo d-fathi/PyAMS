@@ -83,6 +83,7 @@ from .Integrator import Integrator
 from .Derivative import Derivative
 from .Sum import Sum, Sum3
 from .Mul import Mul, Mul3
+from .MathFunctions import Exp, Log, Log10, Sin, Cos, Tan, Atan, Tanh, Sqrt, Abs
 
 __all__ = [
     "Resistor", "Switch", "SwitchV", "SwitchI", "SwitchSPST", "SwitchSPDT", "Relay", "Multiplexer", "Demultiplexer", "Decoder", "PriorityEncoder", "MagnitudeComparator",
@@ -96,5 +97,5 @@ __all__ = [
     "PWLCurrent", "TrapezoidCurrent", "TransmissionLine", "Diode", "DiodeBridge", "Diac", "ZenerDiode",
     "TunnelDiode", "Thyristor", "UJT", "BJT", "MOSFET", "MOSFET4",
     "JFET", "IGBT", "OpAmp", "Comparator", "Timer555",
-    "Gain", "Integrator", "Derivative", "Sum", "Sum3", "Mul", "Mul3",
+    "Gain", "Integrator", "Derivative", "Sum", "Sum3", "Mul", "Mul3", "Exp", "Log", "Log10", "Sin", "Cos", "Tan", "Atan", "Tanh", "Sqrt", "Abs",
 ]
