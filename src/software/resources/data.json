@@ -128,6 +128,12 @@
         "Atan.sym",
         "Tanh.sym",
         "Sqrt.sym",
-        "Abs.sym"
+        "Abs.sym",
+        "Saturation.sym",
+        "TF1.sym",
+        "TF2.sym",
+        "PID.sym",
+        "Division.sym",
+        "Pow.sym"
     ]
 }
