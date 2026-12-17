@@ -78,6 +78,12 @@ from .OpAmp import OpAmp
 from .Comparator import Comparator
 from .Timer555 import Timer555
 
+from .Gain import Gain
+from .Integrator import Integrator
+from .Derivative import Derivative
+from .Sum import Sum, Sum3
+from .Mul import Mul, Mul3
+
 __all__ = [
     "Resistor", "Switch", "SwitchV", "SwitchI", "SwitchSPST", "SwitchSPDT", "Relay", "Multiplexer", "Demultiplexer", "Decoder", "PriorityEncoder", "MagnitudeComparator",
     "ParityGenerator", "BinaryToGray", "GrayToBinary", "SevenSegmentDecoder", "Adder", "Register", "TFF", "LFSR", "IdealSwitch", "Conductor", "VCVS", "VCCS", "CCVS", "CCCS",
@@ -90,4 +96,5 @@ __all__ = [
     "PWLCurrent", "TrapezoidCurrent", "TransmissionLine", "Diode", "DiodeBridge", "Diac", "ZenerDiode",
     "TunnelDiode", "Thyristor", "UJT", "BJT", "MOSFET", "MOSFET4",
     "JFET", "IGBT", "OpAmp", "Comparator", "Timer555",
+    "Gain", "Integrator", "Derivative", "Sum", "Sum3", "Mul", "Mul3",
 ]

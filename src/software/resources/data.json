@@ -5,7 +5,8 @@
         "Semiconductor",
         "Analog ICs",
         "Mixed-Signal",
-        "Digital"
+        "Digital",
+        "Control"
     ],
     "Basic": [
         "Resistor.sym",
@@ -28,8 +29,7 @@
         "SwitchV.sym",
         "SwitchI.sym",
         "Switch SPST.sym",
-        "Switch SPDT.sym",
-        "Integrate.sym"
+        "Switch SPDT.sym"
     ],
     "Semiconductor": [
         "Diode.sym",
@@ -110,5 +110,14 @@
         "Gray to Binary.sym",
         "Seven Segment Decoder.sym",
         "Adder.sym"
+    ],
+    "Control": [
+        "Gain.sym",
+        "Integrator.sym",
+        "Derivative.sym",
+        "Sum.sym",
+        "Sum3.sym",
+        "Mul.sym",
+        "Mul3.sym"
     ]
 }
