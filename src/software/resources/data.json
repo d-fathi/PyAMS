@@ -118,6 +118,16 @@
         "Sum.sym",
         "Sum3.sym",
         "Mul.sym",
-        "Mul3.sym"
+        "Mul3.sym",
+        "Exp.sym",
+        "Log.sym",
+        "Log10.sym",
+        "Sin.sym",
+        "Cos.sym",
+        "Tan.sym",
+        "Atan.sym",
+        "Tanh.sym",
+        "Sqrt.sym",
+        "Abs.sym"
     ]
 }
