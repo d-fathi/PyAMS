@@ -134,6 +134,16 @@
         "TF2.sym",
         "PID.sym",
         "Division.sym",
-        "Pow.sym"
+        "Pow.sym",
+        "DeadZone.sym",
+        "Sign.sym",
+        "Min.sym",
+        "Max.sym",
+        "Delay.sym",
+        "RateLimiter.sym",
+        "SampleHold.sym",
+        "Hysteresis.sym",
+        "Step.sym",
+        "Ramp.sym"
     ]
 }
