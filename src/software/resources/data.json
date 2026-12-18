@@ -144,6 +144,16 @@
         "SampleHold.sym",
         "Hysteresis.sym",
         "Step.sym",
-        "Ramp.sym"
+        "Ramp.sym",
+        "I2V.sym",
+        "V2I.sym",
+        "Constant.sym",
+        "Time.sym",
+        "Sine.sym",
+        "Cosine.sym",
+        "Square.sym",
+        "Sawtooth.sym",
+        "Triangle.sym",
+        "TanhStep.sym"
     ]
 }
