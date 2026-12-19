@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-0.9.0-blue" alt="v0.9.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.0.0-blue" alt="v1.0.0"></a>
   <img src="https://img.shields.io/badge/VS%20Code-%3E%3D1.74-blue" alt="VS Code 1.74+">
   <img src="https://img.shields.io/badge/Python-%3E%3D3-blue" alt="Python 3+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/MIT-blue" alt="MIT"></a>
@@ -75,7 +75,7 @@ A model is a short Python class. Create it in your project, draw a symbol for it
 
 ## News
 
-**v0.9.0.** The version number is aligned with PyAMS software 0.9.0. No other change in the extension. The history of all versions is in the [change log](CHANGELOG.md).
+**v1.0.0.** Same additions as PyAMS software 1.0.0: the **Formula** element (LaTeX), the **Control** symbol library (Control, Control/Math and Control/Source) with its Python models and eight example circuits, and the OP Run fix for the probes on the voltage of an element. The history of all versions is in the [change log](CHANGELOG.md).
 
 ## Requirements
 

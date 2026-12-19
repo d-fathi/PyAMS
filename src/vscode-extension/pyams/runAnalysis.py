@@ -20,7 +20,7 @@ Usage:  python runAnalysis.py <extension_dir> <code_file> <analysis_json_file>
              type: "Time Domain" | "AC" | "DC" (DC sweep when "param": "Element.Param" is given)
                    | "OP" (DC operating point: one point, reports every node voltage and the
                      current of every element, plus warnings about the circuit; the result is
-                     {"mode": "op", "nodes": [...], "currents": [...], "warnings": [...]}).
+                     {"mode": "op", "nodes": [...], "currents": [...], "voltages": [...], "warnings": [...]}).
              Numbers may carry units / SI prefixes: "0.1us", "5ms", "1k", "2.2V".
 
 Every line printed on stdout is one JSON object:
@@ -112,8 +112,13 @@ def run_op(cir, elements, options):
                          if 'I' in el._signals and getattr(el._signals['I'], 'kind', None) is not None
                          and str(el._signals['I'].kind).lower().find('current') >= 0]
         current_names = [n for n in current_names if n not in node_names]   # already asked as outputs
-        if current_names:
-            cir.setOutPuts(*(node_names + current_names))
+        # voltage across every element ("R1.V"): the signals that the probes of a schematic show
+        voltage_names = ['%s.V' % n for n, el in elements.items()
+                         if 'V' in el._signals and getattr(el._signals['V'], 'kind', None) is not None
+                         and str(el._signals['V'].kind).lower().find('voltage') >= 0]
+        voltage_names = [n for n in voltage_names if n not in node_names]
+        if current_names or voltage_names:
+            cir.setOutPuts(*(node_names + current_names + voltage_names))
             cir.analysis(mode='dc', start=0.0, **options)
             run = cir.run()
             run = run[0] if isinstance(run, list) else run
@@ -131,13 +136,14 @@ def run_op(cir, elements, options):
 
     nodes = [entry(n) for n in node_names]
     currents = [entry(n) for n in current_names if n in run]
+    voltages = [entry(n) for n in voltage_names if n in run]
     bad = [e['name'] for e in nodes + currents if e['value'] is None]
     if bad:
         raise ValueError('the operating point is not finite for: ' + ', '.join(bad))
     emit(event='log', message='Done: %d node(s), %d current(s).' % (len(nodes), len(currents)),
          level='success')
     emit(event='result', data={'mode': 'op', 'nodes': nodes, 'currents': currents,
-                               'warnings': notes, 'elements': len(elements)})
+                               'voltages': voltages, 'warnings': notes, 'elements': len(elements)})
     return 0
 
 

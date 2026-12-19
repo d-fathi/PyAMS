@@ -158,6 +158,7 @@ self.getSymbolDescription = function () {
 	    try { liveWidget.initAll(document); } catch (e) { console.error(e); }
         modifiedClassText();
         updateHtmlCode();
+        try { updateAllFormulas(); } catch (e) { console.error(e); }
     }
         
 }
@@ -167,6 +168,9 @@ self.saveData=function(data){
              try { liveWidgetRT.beforeSave(); } catch (e) {}
              var content = self.getSymbol();
              try { liveWidgetRT.afterSave(); } catch (e) {}
+             // nothing changed since the file was loaded (or since the last change): do not mark the file as modified
+             if (self.lastContent != null && content === self.lastContent) return;
+             self.lastContent = content;
              // send the content to the extension for saving
              self.pendingSave =true;
              if (typeof vscode !== 'undefined') {
@@ -367,6 +371,16 @@ self.redSymFilesFromWorkSpace = function() {
              listModelsDialog.show();
          };
 
+// *************Get Formula Editor Dialog (LaTeX)*******************************//
+self.getFormulaEditor = function(data, onSubmit, onCancel) {
+    if (typeof formulaDialog === 'undefined' || !formulaDialog) {
+        formulaDialog = new fFormulaDialog(self);
+    }
+    formulaDialog.setCallbacks(onSubmit, onCancel);
+    formulaDialog.initData(data);
+    formulaDialog.show();
+};
+
 // *************Get Code Editor Dialog*******************************//
 self.getCodeEditor = function(code, language, onSubmit, onCancel) {
     if (typeof codeEditorDialog === 'undefined' || !codeEditorDialog) {
@@ -388,7 +402,7 @@ self.getPyAMSCircuitEditor = function(data, onSubmit, onCancel) {
 };
 
 //****************check circuit by pyams.lib**********************************************************//
-self.runOpCheck = function(data, signals) {
+self.runOpCheck = function(data, signals, options) {
     return new Promise((resolve, reject) => {
         if (typeof opAnalysisDialog === 'undefined' || !opAnalysisDialog) {
             opAnalysisDialog = new fOpAnalysisDialog(self);
@@ -405,6 +419,7 @@ self.runOpCheck = function(data, signals) {
 
         opAnalysisDialog.initData(data, signals);
         opAnalysisDialog.show();
+        if (options && options.autoStart) opAnalysisDialog.startAnalysis();
     });
 };
 

@@ -2,6 +2,14 @@
 
 All notable changes to PyAMS will be documented in this file.
 
+## [1.0.0] - 2026-12-18
+
+### Added
+- Same additions as PyAMS software 1.0.0: the **Formula** element (LaTeX drawn with KaTeX, with *Rotate with symbol*); the **Control** symbol library (lists Control, Control/Math and Control/Source, about 55 elements) with its Python models; eight example circuits for it in `demo`.
+
+### Fixed
+- Probe **OP Run**: probes on the voltage of an element (`R1.V`...) now show their value; the analysis starts when Run is pressed.
+
 ## [0.9.0] - 2026-12-11
 
 ### Changed

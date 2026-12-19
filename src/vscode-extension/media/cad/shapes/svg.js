@@ -65,6 +65,7 @@ function savePageToSVG(size) {
         case "rect":
         case "image":
         case "probe":
+        case "formula":
 		case "liveScope":
 		case "liveWidget":
             var x = parseInt(elem.getAttribute("x"));
@@ -115,6 +116,7 @@ function savePageToSVG(size) {
 
         case "probe":
         case "part":
+        case "formula":
 		case "liveScope":
 		case "liveWidget":
             var x = parseInt(elem.getAttribute("x"));

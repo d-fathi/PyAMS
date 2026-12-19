@@ -71,7 +71,7 @@ var pastePlace = (function () {
                 pts.forEach(function (p) { p.x = snap(p.x); p.y = snap(p.y); });
                 n.setAttribute('points', polylineToAttribute(pts, 0, 0));
                 break;
-            case 'part': case 'probe': case 'liveScope': case 'liveWidget': case 'analysis':
+            case 'part': case 'probe': case 'liveScope': case 'liveWidget': case 'analysis': case 'formula': case 'codeHTML': case 'codePy':
                 var x = snap(parseFloat(n.getAttribute('x'))), y = snap(parseFloat(n.getAttribute('y')));
                 n.setAttribute('x', x); n.setAttribute('y', y);
                 n.setAttribute('transform', 'translate(' + x + ',' + y + ')');

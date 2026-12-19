@@ -510,6 +510,12 @@ function fOpAnalysisDialog(self) {
         if (nodes.length) nodes.forEach(function(n) { selfDialog.appendLog('V(' + n.name + ') = ' + fmt(n.value, n.unit || 'V'), 'info'); });
         else selfDialog.appendLog('No nodes found.', 'warn');
 
+        var voltages = result.voltages || [];
+        if (voltages.length) {
+            selfDialog.appendLog('--- Element voltages ---', 'info');
+            voltages.forEach(function(v) { selfDialog.appendLog(v.name + ' = ' + fmt(v.value, v.unit || 'V'), 'info'); });
+        }
+
         selfDialog.appendLog('--- Element currents ---', 'info');
         if (currents.length) currents.forEach(function(c) { selfDialog.appendLog(c.name + ' = ' + fmt(c.value, c.unit || 'A'), 'info'); });
         else selfDialog.appendLog('No element currents available.', 'warn');

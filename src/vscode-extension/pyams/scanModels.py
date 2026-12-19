@@ -83,7 +83,12 @@ TIME_BUDGET = 8.0
 
 
 def _inside(path, folder):
-    rel = os.path.relpath(path, folder)
+    try:
+        rel = os.path.relpath(path, folder)
+    except ValueError:
+        # Windows: the two paths are on different drives (e.g. library on C:, project on D:),
+        # so one cannot be inside the other.
+        return False
     return rel == '.' or not (rel.startswith('..') or os.path.isabs(rel))
 
 

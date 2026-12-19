@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-0.9.0-blue" alt="v0.9.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.0.0-blue" alt="v1.0.0"></a>
   <img src="https://img.shields.io/badge/Windows%20%7C%20Linux-blue" alt="Windows | Linux">
   <img src="https://img.shields.io/badge/Electron-37-blue" alt="Electron 37">
   <a href="LICENSE"><img src="https://img.shields.io/badge/MIT-blue" alt="MIT"></a>
