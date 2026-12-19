@@ -310,7 +310,7 @@ function dsOpenPlotDialog(srcGd) {
         '<label>Legend <select id="pvLegendPos"><option value="right">Right</option><option value="bottom">Bottom</option><option value="top">Top</option><option value="inside">Inside</option></select></label>' +
         '<label>Line width <input type="number" id="pvLine" min="0.5" max="10" step="0.5"></label>' +
         '<label>Font size <input type="number" id="pvFont" min="8" max="30" step="1"></label>' +
-        '<label>Background <select id="pvBg"><option value="auto">VS Code theme</option><option value="light">Light</option><option value="dark">Dark</option></select></label>' +
+        '<label>Background <select id="pvBg"><option value="auto">' + (window.pyamsHost ? 'Local theme' : 'VS Code theme') + '</option><option value="light">Light</option><option value="dark">Dark</option></select></label>' +
         '<label>Hover <select id="pvHover"><option value="x unified">Unified X</option><option value="closest">Closest</option><option value="x">X</option></select></label>' +
         '<button class="pv-btn sec" id="pvReset">Reset</button>' +
         '</div>' +
@@ -453,7 +453,7 @@ function dsOpenPlotDialog(srcGd) {
         else { delete l.width; delete l.height; }
         l.autosize = false;
         flash($('pvApply'), 'Applied ✓');
-        srcGd.setAttribute('plotbg', $('pvBg').value);          // remember Light / Dark / VS Code theme
+        srcGd.setAttribute('plotbg', $('pvBg').value);          // remember Light / Dark / local theme
         Plotly.react(srcGd, JSON.parse(JSON.stringify(plotDiv.data)), l, plotConfig);
         try { plotsSaveDataLayoutInDiv(); } catch (e) {}
         try { if (typeof drawing !== 'undefined' && drawing.saveData) drawing.saveData('Plot layout'); } catch (e) {}

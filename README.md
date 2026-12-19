@@ -10,7 +10,7 @@ PyAMS: Python for Analog and Mixed Signals
 <p align="center">
  
  <a href="#news">
-    <img src="https://img.shields.io/badge/Version-0.9.0-blue" alt="v0.9.0">
+    <img src="https://img.shields.io/badge/Version-1.0.0-blue" alt="v1.0.0">
  </a>
   <a href="#installation">
       <img src="https://img.shields.io/badge/Python->=3-blue" alt="Python 3+">
@@ -47,6 +47,13 @@ PyAMS: Python for Analog and Mixed Signals
 - [License](#license)
 
 ## News
+
+**v1.0.0**
+
+- **Formula element.** A mathematical formula written in LaTeX and drawn with KaTeX (offline), in circuits and in symbols, with the option *Rotate with symbol*.
+- **Control library** for block diagrams, in volts, about 55 elements with their Python models, in three lists: *Control* (Gain, Integrator, Derivative, Sum, PID, transfer functions, Saturation, Delay, Sample and Hold, Hysteresis, I2V, V2I...), *Control/Math* (Mul, Division, Pow, Exp, Log, Sin, Cos, Sqrt, Abs, Min, Max...) and *Control/Source* (Step, Ramp, Constant, Time, Sine, Square, Sawtooth, Triangle...). Eight example circuits are included.
+- **OP Run** shows the voltage of an element on its probe (`R1.V`), and starts as soon as Run is pressed.
+- The VS Code extension has the same additions.
 
 **v0.9.0**
 

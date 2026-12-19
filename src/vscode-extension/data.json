@@ -5,7 +5,10 @@
         "Semiconductor",
         "Analog ICs",
         "Mixed-Signal",
-        "Digital"
+        "Digital",
+        "Control",
+        "Control/Math",
+        "Control/Source"
     ],
     "Basic": [
         "Resistor.sym",
@@ -109,5 +112,54 @@
         "Gray to Binary.sym",
         "Seven Segment Decoder.sym",
         "Adder.sym"
+    ],
+    "Control": [
+        "Gain.sym",
+        "Integrator.sym",
+        "Derivative.sym",
+        "Sum.sym",
+        "Sum3.sym",
+        "Saturation.sym",
+        "TF1.sym",
+        "TF2.sym",
+        "PID.sym",
+        "DeadZone.sym",
+        "Delay.sym",
+        "RateLimiter.sym",
+        "SampleHold.sym",
+        "Hysteresis.sym",
+        "I2V.sym",
+        "V2I.sym"
+    ],
+    "Control/Math": [
+        "Mul.sym",
+        "Mul3.sym",
+        "Division.sym",
+        "Pow.sym",
+        "Exp.sym",
+        "Log.sym",
+        "Log10.sym",
+        "Sin.sym",
+        "Cos.sym",
+        "Tan.sym",
+        "Atan.sym",
+        "Tanh.sym",
+        "Sqrt.sym",
+        "Abs.sym",
+        "Sign.sym",
+        "Min.sym",
+        "Max.sym"
+    ],
+    "Control/Source": [
+        "Step.sym",
+        "Ramp.sym",
+        "Constant.sym",
+        "Time.sym",
+        "Sine.sym",
+        "Cosine.sym",
+        "Square.sym",
+        "Sawtooth.sym",
+        "Triangle.sym",
+        "TanhStep.sym"
     ]
 }

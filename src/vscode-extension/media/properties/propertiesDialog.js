@@ -637,6 +637,11 @@ function getDialog(setClick) {
         break;
     }
 
+    case 'openEditFormula': {
+        openFormulaEditor(mtable.select);
+        break;
+    }
+
     case 'openEditHtml': {
         const originalText = mtable.select.firstChild.firstChild.getAttribute('code');
 

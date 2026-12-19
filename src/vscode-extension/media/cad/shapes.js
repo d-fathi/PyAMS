@@ -27,6 +27,7 @@ function evtDown(self) {
 	    case "liveWidget":
 	    case "codePy":
         case "codeHTML":
+        case "formula":
       	case "analysis":
       	case "ioparam":
               self.offset.x -= parseInt(self.selectedElement.getAttribute("x"));
@@ -104,6 +105,7 @@ function evtMouve(self) {
     case "liveScope":
     case "liveWidget":
     case "codeHTML":
+    case "formula":
 	case "codePy":
         self.selectedElement.setAttribute("x", x);
         self.selectedElement.setAttribute("y", y);
@@ -529,6 +531,23 @@ function fshapes(svg, setDrawing, width, height) {
       //newPlots(newElement);
             break;
 
+        case "formula":
+            self.px = self.pr;
+            var newElement = document.createElementNS("http://www.w3.org/2000/svg", 'g');
+            newElement.setAttribute('transform', "translate(10,10)");
+            newElement.setAttribute("x", 10);
+            newElement.setAttribute("y", 10);
+            newElement.setAttribute("title", "Formula");
+            newElement.setAttribute("width", 100);
+            newElement.setAttribute("height", 30);
+            newElement.setAttribute("class", "formula");
+            newElement.setAttribute("name", "formula");
+            newElement.setAttribute("rot", "0");
+            addFormula(newElement);
+            svg.appendChild(newElement);
+            renderFormula(newElement);
+            break;
+
         case 'codePy':
 		    self.px = self.pr;
             var newElement = document.createElementNS("http://www.w3.org/2000/svg", 'g');
@@ -896,6 +915,14 @@ function fshapes(svg, setDrawing, width, height) {
 
 
 
+
+       var els = topFormulas();
+        for (var i = els.length-1; i >=0 ; i--){
+            if (pointInRect(els[i], self.offset)) {
+                  self.setCritElem = els[i];
+                  return true;
+            }
+        }
 
        var els = document.getElementsByClassName("codeHTML");
         for (var i = els.length-1; i >=0 ; i--){ 

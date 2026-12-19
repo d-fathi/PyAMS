@@ -32,6 +32,7 @@ function elemNotByDown() {
 	case 'liveScope':
 	case 'liveWidget':
     case 'codeHTML':
+    case 'formula':
 	case 'codePy':
 	      drawing.shapes.addElement(drawing.shapes.design.name);
 	      drawing.shapes.design.start = true;
@@ -224,6 +225,7 @@ function designMouseMouve(self, pos) {
       case 'liveScope':
       case 'liveWidget':
       case 'codeHTML':
+      case 'formula':
       case 'analysis':
 	  case 'codePy':
 	       var x=pos.x;
@@ -281,8 +283,16 @@ function designMouseUp(self, pos) {
 	  if(!drawing.shapes.design.once) return;     // the wire tool stays active
 	}
 
+	var placedFormula = null;
+	if(drawing.shapes.design.mouse && drawing.shapes.design.name=='formula')
+	  placedFormula = drawing.resize.setElement;
+
 	if(drawing.shapes.design.mouse) 
  	  drawing.saveData('Add :'+drawing.shapes.design.name);
+
+	// a new formula: open the editor at once
+	if(placedFormula && placedFormula.getAttribute && placedFormula.getAttribute('name')=='formula')
+	  setTimeout(function(){ openFormulaEditor(placedFormula); }, 0);
     
     drawing.shapes.design.mouse = false;
     drawing.shapes.design.start = false;

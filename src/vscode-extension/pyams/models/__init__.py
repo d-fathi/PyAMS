@@ -78,6 +78,21 @@ from .OpAmp import OpAmp
 from .Comparator import Comparator
 from .Timer555 import Timer555
 
+from .Gain import Gain
+from .Integrator import Integrator
+from .Derivative import Derivative
+from .Sum import Sum, Sum3
+from .Mul import Mul, Mul3
+from .MathFunctions import Exp, Log, Log10, Sin, Cos, Tan, Atan, Tanh, Sqrt, Abs
+from .TransferFunction import TF1, TF2
+from .PID import PID
+from .Nonlinear import Saturation, Division, Pow
+from .Discontinuous import DeadZone, Sign, Min, Max
+from .StateBlocks import Delay, RateLimiter, SampleHold, Hysteresis
+from .BlockSources import Step, Ramp
+from .Converters import I2V, V2I
+from .Generators import Constant, Time, Sine, Cosine, Square, Sawtooth, Triangle, TanhStep
+
 __all__ = [
     "Resistor", "Switch", "SwitchV", "SwitchI", "SwitchSPST", "SwitchSPDT", "Relay", "Multiplexer", "Demultiplexer", "Decoder", "PriorityEncoder", "MagnitudeComparator",
     "ParityGenerator", "BinaryToGray", "GrayToBinary", "SevenSegmentDecoder", "Adder", "Register", "TFF", "LFSR", "IdealSwitch", "Conductor", "VCVS", "VCCS", "CCVS", "CCCS",
@@ -90,4 +105,5 @@ __all__ = [
     "PWLCurrent", "TrapezoidCurrent", "TransmissionLine", "Diode", "DiodeBridge", "Diac", "ZenerDiode",
     "TunnelDiode", "Thyristor", "UJT", "BJT", "MOSFET", "MOSFET4",
     "JFET", "IGBT", "OpAmp", "Comparator", "Timer555",
+    "Gain", "Integrator", "Derivative", "Sum", "Sum3", "Mul", "Mul3", "Exp", "Log", "Log10", "Sin", "Cos", "Tan", "Atan", "Tanh", "Sqrt", "Abs", "TF1", "TF2", "PID", "Saturation", "Division", "Pow", "DeadZone", "Sign", "Min", "Max", "Delay", "RateLimiter", "SampleHold", "Hysteresis", "Step", "Ramp", "I2V", "V2I", "Constant", "Time", "Sine", "Cosine", "Square", "Sawtooth", "Triangle", "TanhStep",
 ]

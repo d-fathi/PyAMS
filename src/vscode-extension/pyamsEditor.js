@@ -430,6 +430,7 @@ webviewPanel.onDidDispose(() => {
         const sh20Js= webview.asWebviewUri(vscode.Uri.joinPath(cadPath,'shapes', 'codeHtml.js'));
         const sh22Js= webview.asWebviewUri(vscode.Uri.joinPath(cadPath,'shapes', 'port.js'));
         const sh23Js= webview.asWebviewUri(vscode.Uri.joinPath(cadPath,'shapes', 'vbar.js'));
+        const sh24Js= webview.asWebviewUri(vscode.Uri.joinPath(cadPath,'shapes', 'formula.js'));
         const selectElementsJs= webview.asWebviewUri(vscode.Uri.joinPath(cadPath,'selectElements.js'));
         const simulationJs= webview.asWebviewUri(vscode.Uri.joinPath(cadPath,'simulation.js'));
         const propertiesPanelJs = webview.asWebviewUri(vscode.Uri.joinPath(mediaPath,'properties', 'propertiesDialog.js'));
@@ -446,6 +447,7 @@ webviewPanel.onDidDispose(() => {
         const processAnalysisDialogJs = webview.asWebviewUri(vscode.Uri.joinPath(dialogPath, 'processAnalysisDialog.js'));
         const messageDialogJs =  webview.asWebviewUri(vscode.Uri.joinPath(dialogPath, 'messageDialog.js'));
         const opAnalysisDialogJs = webview.asWebviewUri(vscode.Uri.joinPath(dialogPath, 'opAnalysisDialog.js'));
+        const formulaDialogJs = webview.asWebviewUri(vscode.Uri.joinPath(dialogPath, 'formulaDialog.js'));
         const nodeSelectorDialogJs = webview.asWebviewUri(vscode.Uri.joinPath(dialogPath, 'nodeSelectorDialog.js'));
         const drawingJs = webview.asWebviewUri(vscode.Uri.joinPath(cadPath, 'drawing.js'));
         const stdJs= webview.asWebviewUri(vscode.Uri.joinPath(cadPath,'std.js'));
@@ -510,6 +512,7 @@ webviewPanel.onDidDispose(() => {
     <script nonce="${nonce}" src="${sh20Js}"></script>
     <script nonce="${nonce}" src="${sh22Js}"></script>
     <script nonce="${nonce}" src="${sh23Js}"></script>
+    <script nonce="${nonce}" src="${sh24Js}"></script>
     <script nonce="${nonce}" src="${propertiesPanelJs}"></script>
     <script nonce="${nonce}" src="${selectElementsJs}"></script>
     <script nonce="${nonce}" src="${propertiesBuilderJs}"></script>
@@ -526,6 +529,7 @@ webviewPanel.onDidDispose(() => {
     <script nonce="${nonce}" src="${processAnalysisDialogJs}"></script>
     <script nonce="${nonce}" src="${messageDialogJs}"></script> 
     <script nonce="${nonce}" src="${opAnalysisDialogJs}"></script>  
+    <script nonce="${nonce}" src="${formulaDialogJs}"></script>
     <script nonce="${nonce}" src="${nodeSelectorDialogJs}"></script>
     <script nonce="${nonce}" src="${rulerJs}"></script>
     <script nonce="${nonce}" src="${gridJs}"></script>
