@@ -4,6 +4,9 @@ All notable changes to PyAMS will be documented in this file.
 
 ## [1.1.0] - in development
 
+### Fixed
+- A new circuit sometimes opened in **symbol** mode (symbol toolbar and properties) until the tab was closed and a new one opened. The host answers "ready" with the file type before the drawing exists in the page, and that answer was lost; it now waits for the drawing (also for the file content and the file name).
+
 ### Added
 - Example circuit **Lotka-Volterra Predator-Prey (Control blocks)**: x' = a*x - b*x*y, y' = d*x*y - g*y (two Integrator, two Sum and one Mul).
 - Example circuit **SIR Epidemic Model (Control blocks)**: the susceptible-infected-recovered model with b = 0.3 and g = 0.1 (R0 = 3), built with three Integrator, one Sum and one Mul.

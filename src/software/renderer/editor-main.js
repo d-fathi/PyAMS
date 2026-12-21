@@ -50,10 +50,37 @@ function handleClipboardCommand(msg) {
 }
 
 // Receive updates from the host (including Undo/Redo)
+// The drawing is created on DOMContentLoaded, but the page tells the host "ready" while its scripts
+// are still running, so the answer (file type, content, name) can arrive before the drawing exists.
+// It used to be dropped: a new circuit then stayed in symbol mode (the default) until the tab was
+// closed and opened again. These messages now wait until the drawing exists, in their order.
+var pendingHostMessages = [];
+var pendingHostTimer = null;
+function drawingExists() { return typeof drawing !== 'undefined' && !!drawing; }
+function flushHostMessages() {
+    if (!drawingExists()) return;
+    clearInterval(pendingHostTimer);
+    pendingHostTimer = null;
+    var list = pendingHostMessages;
+    pendingHostMessages = [];
+    list.forEach(handleHostMessage);
+}
+
 window.addEventListener('message', function (event) {
     var msg = event.data;
     if (!msg || typeof msg.type !== 'string') return;
+    if (msg.type === 'load' || msg.type === 'update' || msg.type === 'setFileName') {
+        if (!drawingExists() || pendingHostMessages.length) {
+            pendingHostMessages.push(msg);
+            if (!pendingHostTimer) pendingHostTimer = setInterval(flushHostMessages, 20);
+            flushHostMessages();
+            return;
+        }
+    }
+    handleHostMessage(msg);
+});
 
+function handleHostMessage(msg) {
     switch (msg.type) {
         case 'load':
         case 'update':
@@ -150,7 +177,7 @@ window.addEventListener('message', function (event) {
             }
             break;
     }
-});
+}
 
 // Notify the host that the page is ready
 vscode.postMessage({ type: 'ready' });
