@@ -5,6 +5,7 @@ All notable changes to PyAMS will be documented in this file.
 ## [1.1.0] - in development
 
 ### Added
+- Example circuit **Van der Pol Oscillator (Control blocks)**: x' = y, y' = m(1 - x^2)y - x with m = 2 (two Integrator, one Sum3 and one Mul3); the orbit reaches the limit cycle.
 - Example circuit **Lorenz Attractor (Control blocks)**: the Lorenz system (s = 10, r = 28, b = 8/3) built with three Integrator, two Sum, one Sum3 and two Mul.
 - Example circuit **Chua's Circuit (Control blocks)**: the dimensionless Chua system (double scroll attractor) built with two Sum3, three Integrator and one Saturation.
 
