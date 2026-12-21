@@ -204,6 +204,13 @@ function cratInfoRect(self) {
             var y = parseInt(elem.getAttribute("y"))+yo;
             var w = parseInt(elem.getAttribute("width"));
             var h = parseInt(elem.getAttribute("height"));
+	   var sb = (typeof stdPartBounds == "function") ? stdPartBounds(elem) : null;
+	   if (sb) {
+	    // std Port / VBar: surround the whole drawing (handle, label)
+	    var x0 = Math.min.apply(null, sb.map(function (q) { return q.x; })), x1 = Math.max.apply(null, sb.map(function (q) { return q.x; }));
+	    var y0 = Math.min.apply(null, sb.map(function (q) { return q.y; })), y1 = Math.max.apply(null, sb.map(function (q) { return q.y; }));
+	    x = x0; y = y0; w = x1 - x0; h = y1 - y0;
+	   }
 	   var points = [{
             x: x,
             y: y
