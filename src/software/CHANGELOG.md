@@ -5,6 +5,7 @@ All notable changes to PyAMS will be documented in this file.
 ## [1.1.0] - in development
 
 ### Added
+- Example circuit **SIR Epidemic Model (Control blocks)**: the susceptible-infected-recovered model with b = 0.3 and g = 0.1 (R0 = 3), built with three Integrator, one Sum and one Mul.
 - Example circuit **DC Motor Speed Control (PID)**: a DC motor (armature circuit and mechanical part with back emf and a load torque step) in a speed loop with a PID block and a voltage limit.
 - Example circuit **Van der Pol Oscillator (Control blocks)**: x' = y, y' = m(1 - x^2)y - x with m = 2 (two Integrator, one Sum3 and one Mul3); the orbit reaches the limit cycle.
 - Example circuit **Lorenz Attractor (Control blocks)**: the Lorenz system (s = 10, r = 28, b = 8/3) built with three Integrator, two Sum, one Sum3 and two Mul.
