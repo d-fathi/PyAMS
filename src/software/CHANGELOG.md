@@ -5,6 +5,7 @@ All notable changes to PyAMS will be documented in this file.
 ## [1.1.0] - in development
 
 ### Fixed
+- AC analysis plot: the y axes are now titled "Magnitude [dB]" and "Phase [deg]" instead of "dB" and "°".
 - Selection box of the Port and VCC Power (VBar) symbols now surrounds the whole symbol (pin handle and label) and updates when the reference, direction, rotation or flip changes.
 - A new circuit sometimes opened in **symbol** mode (symbol toolbar and properties) until the tab was closed and a new one opened. The host answers "ready" with the file type before the drawing exists in the page, and that answer was lost; it now waits for the drawing (also for the file content and the file name).
 
