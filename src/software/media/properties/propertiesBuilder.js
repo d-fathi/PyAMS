@@ -985,12 +985,14 @@ function modifiedPart() {
                 pin.childNodes[2].textContent= propertiesData.sections[0].rows[2].value;
                 portRotate(mtable.select);
                 information(drawing.resize);
+                refreshSelectBox();
         }
 
         if(sym.name=="VBar"){
                 part.setAttribute("sref", propertiesData.sections[0].rows[2].value);
                 var text = part.querySelector('[name="text"]');
                 text.textContent= propertiesData.sections[0].rows[2].value;
+                refreshSelectBox();
         }
 
         return;

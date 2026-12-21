@@ -59,4 +59,5 @@ function updateInternalParts(element){
         var text = element.querySelector('[name="text"]');
         text.textContent= sref;
     }
+    refreshSelectBox();
 }
