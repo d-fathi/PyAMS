@@ -5,6 +5,7 @@ All notable changes to PyAMS will be documented in this file.
 ## [1.1.0] - in development
 
 ### Added
+- Example circuit **Lorenz Attractor (Control blocks)**: the Lorenz system (s = 10, r = 28, b = 8/3) built with three Integrator, two Sum, one Sum3 and two Mul.
 - Example circuit **Chua's Circuit (Control blocks)**: the dimensionless Chua system (double scroll attractor) built with two Sum3, three Integrator and one Saturation.
 
 ## [1.0.0] - 2026-12-18
