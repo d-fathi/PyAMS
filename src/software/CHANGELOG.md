@@ -2,6 +2,11 @@
 
 All notable changes to PyAMS will be documented in this file.
 
+## [1.1.0] - in development
+
+### Added
+- Example circuit **Chua's Circuit (Control blocks)**: the dimensionless Chua system (double scroll attractor) built with two Sum3, three Integrator and one Saturation.
+
 ## [1.0.0] - 2026-12-18
 
 ### Added
