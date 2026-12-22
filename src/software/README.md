@@ -5,10 +5,11 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.0.0-blue" alt="v1.0.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.1.0-blue" alt="v1.1.0"></a>
   <img src="https://img.shields.io/badge/Windows%20%7C%20Linux-blue" alt="Windows | Linux">
   <img src="https://img.shields.io/badge/Electron-37-blue" alt="Electron 37">
   <a href="LICENSE"><img src="https://img.shields.io/badge/MIT-blue" alt="MIT"></a>
+  <a href="https://www.youtube.com/@ypyams"><img src="https://img.shields.io/badge/YouTube-ypyams-red?logo=youtube" alt="YouTube"></a>
   <a href="https://www.patreon.com/PyAMS"><img src="https://img.shields.io/badge/Support-PyAMS-orange?logo=patreon" alt="Support PyAMS"></a>
 </p>
 
@@ -136,7 +137,7 @@ The project has no automated tests yet. Before a release, check by hand:
 - [CHANGELOG.md](CHANGELOG.md): history of the versions.
 - [BUILD.md](BUILD.md): building the executables.
 - [FEATURES.md](FEATURES.md): features of the PyAMS library.
-- Documentation of the library: [pyams-lib.readthedocs.io](https://pyams-lib.readthedocs.io). Website: [pyams.sf.net](https://pyams.sf.net).
+- Documentation of the library: [pyams-lib.readthedocs.io](https://pyams-lib.readthedocs.io). Website: [pyams.sf.net](https://pyams.sf.net). Video tutorials: [YouTube](https://www.youtube.com/@ypyams).
 - Support the project: [patreon.com/PyAMS](https://www.patreon.com/PyAMS).
 
 [MIT License](LICENSE) &copy; D.Fathi 2017-2026

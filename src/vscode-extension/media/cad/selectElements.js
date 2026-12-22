@@ -20,6 +20,32 @@ p_prime = p.cloneNode(true);
 document.getElementById("sym").appendChild(p_prime);
 */
 
+// Selection corners of a std Port / VBar: whole drawing (pin handle, label) plus padding.
+function stdPartBounds(elem) {
+    try {
+        var sym = JSON.parse(elem.firstChild.getAttribute("symbol"));
+        if (sym.name != "Port" && sym.name != "VBar") return null;
+        var b = elem.getBBox();
+        var m = elem.transform.baseVal.numberOfItems ? elem.transform.baseVal.consolidate().matrix : null;
+        var pad = 3, xs = [b.x - pad, b.x + b.width + pad], ys = [b.y - pad, b.y + b.height + pad], out = [];
+        xs.forEach(function (px) {
+            ys.forEach(function (py) {
+                out.push(m ? { x: m.a * px + m.c * py + m.e, y: m.b * px + m.d * py + m.f } : { x: px, y: py });
+            });
+        });
+        return out;
+    } catch (e) { return null; }
+}
+
+// Redraw the selection box after a selected std part (Port/VBar) changed.
+function refreshSelectBox() {
+    try {
+        var sh = drawing.shapes;
+        if (sh && sh.lsg && sh.lsg.elms && sh.lsg.elms.length) creatLimiteOfSelect(sh);
+        if (drawing.resize && drawing.resize.setElement) information(drawing.resize);
+    } catch (e) {}
+}
+
 function creatLimiteOfSelect(self) {
     var svg = document.getElementById("selElms");
     var rect = [];
@@ -41,6 +67,10 @@ function creatLimiteOfSelect(self) {
 
             break;
         case "part":
+            if (elem.getAttribute("directory") == "std" && typeof stdPartBounds == "function") {
+                var sb = stdPartBounds(elem);
+                if (sb) { sb.forEach(function (q) { rect.push(q); }); break; }
+            }
         case "rect":
         case "image":
 		case "probe":

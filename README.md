@@ -10,7 +10,7 @@ PyAMS: Python for Analog and Mixed Signals
 <p align="center">
  
  <a href="#news">
-    <img src="https://img.shields.io/badge/Version-1.0.0-blue" alt="v1.0.0">
+    <img src="https://img.shields.io/badge/Version-1.1.0-blue" alt="v1.1.0">
  </a>
   <a href="#installation">
       <img src="https://img.shields.io/badge/Python->=3-blue" alt="Python 3+">
@@ -20,6 +20,7 @@ PyAMS: Python for Analog and Mixed Signals
       <img src="https://img.shields.io/badge/MIT-blue" alt="MIT">
   </a>
   
+  <a href="https://www.youtube.com/@ypyams"><img src="https://img.shields.io/badge/YouTube-ypyams-red?logo=youtube" alt="YouTube"></a>
   <a href="https://www.patreon.com/PyAMS">
       <img src="https://img.shields.io/badge/Support-PyAMS-orange?logo=patreon" alt="Support PyAMS">
   </a>
@@ -47,6 +48,16 @@ PyAMS: Python for Analog and Mixed Signals
 - [License](#license)
 
 ## News
+
+**v1.1.0**
+
+- **Seven new examples** for the Control library: Chua's circuit, Lorenz attractor, Van der Pol oscillator, Lotka-Volterra, SIR epidemic model, thermostat and DC motor with PID. Several use the second order solver option `order = 2`.
+- **Port and VCC Power**: the selection box surrounds the whole symbol and follows edits, rotation and flip.
+- **AC plot**: the axes are titled *Magnitude [dB]* and *Phase [deg]*.
+- **HTML box**: the edit button works on new boxes, the card fills the box and narrow boxes stack their columns.
+- **Code editor** (HTML/CSS): visible cursor, new syntax colours, aligned line numbers.
+- **Software**: examples open without a "modified" mark; a new circuit no longer opens in symbol mode by mistake.
+- The VS Code extension has the same changes.
 
 **v1.0.0**
 
@@ -171,6 +182,7 @@ PyAMS/
 
 - Documentation, models and examples: [pyams-lib.readthedocs.io](https://pyams-lib.readthedocs.io)
 - Website and downloads: [pyams.sf.net](https://pyams.sf.net)
+- Video tutorials: [YouTube channel](https://www.youtube.com/@ypyams)
 - Report a problem or ask for a feature: [Issues](https://github.com/d-fathi/PyAMS/issues)
 
 ## Publications

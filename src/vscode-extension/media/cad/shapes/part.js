@@ -462,6 +462,7 @@ function rotatePartRaw() {
     }
 
     portRotate(drawing.resize.setElement);
+    refreshSelectBox();
 
 }
 
@@ -583,6 +584,7 @@ function flipHorizontalPartRaw() {
 
 
     portRotate(drawing.resize.setElement);
+    refreshSelectBox();
 
 }
 
@@ -704,6 +706,7 @@ function flipVerticallyPartRaw() {
     }
 
     portRotate(drawing.resize.setElement);
+    refreshSelectBox();
 
 }
 

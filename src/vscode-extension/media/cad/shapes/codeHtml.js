@@ -51,7 +51,10 @@ function modifedSizeCodeHtml(element) {
     var y = parseInt(element.getAttribute("y"));
     var w = Math.max(parseFloat(element.getAttribute("width")) || 0, 20);
     var h = Math.max(parseFloat(element.getAttribute("height")) || 0, 20);
-    var z = w / CH_PAGE_WIDTH;                       // scale of the thumbnail
+    // Width of the "page" the text is laid out on: 1000 for a wide box; a narrower box gets a narrower page
+    // (so the text stays readable) and, under 800, the blocks go under each other (columns stack).
+    var pw = Math.min(CH_PAGE_WIDTH, Math.max(450, w * 2));
+    var z = w / pw;                                  // scale of the thumbnail
 
     element.setAttribute('transform', "translate(" + x + "," + y + ")");
 
@@ -64,7 +67,8 @@ function modifedSizeCodeHtml(element) {
     var box = fo.firstChild;                         // <div name="htmlCode">
     if (!box || !box.style) return;
     box.style.zoom = z;
-    box.style.width = (w / z) + 'px';                // = CH_PAGE_WIDTH
+    box.style.width = pw + 'px';
+    box.classList.toggle('ch-narrow', pw < 800);
     box.style.height = (h / z) + 'px';
 
     // keep the toolbar (Home / Edit) at its normal size whatever the thumbnail scale
@@ -107,7 +111,7 @@ function updateHtmlCode(){
                     <path d="M12 3 L3 10 V21 H9 V15 H15 V21 H21 V10 Z"/>
                 </svg>
             </button>
-            <button class="ch-toolbar-button" title="Modified" onclick="modifyAction()">
+            <button class="ch-toolbar-button" title="Modified">
                 <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
                 </svg>
@@ -124,10 +128,7 @@ function updateHtmlCode(){
    i++;
  }
 
-     document.querySelectorAll(".ch-toolbar-button[title='Modified']")
-    .forEach(button => {
-        button.addEventListener("click", modifyAction);
-    });
+
 
 }
 
@@ -184,8 +185,18 @@ function goHome(btn) {
   renderMath(ov.querySelector('#chViewerBody'));
 }
 
-function modifyAction(){
-  getDialog('openEditHtml')
+function modifyAction(btn){
+  // the box of the button that was pressed (works for a box just added as well as for one read from a file)
+  var box = (btn && btn.closest) ? btn.closest('[name="htmlCode"]') : null;
+  if (!box) { getDialog('openEditHtml'); return; }
+  drawing.getCodeEditor(box.getAttribute('code'), 'html',
+    function (result) {
+      box.setAttribute('code', result);
+      updateHtmlCode();
+      if (typeof scheduleSavePropertyChange === 'function') scheduleSavePropertyChange();
+      else if (drawing.saveData) drawing.saveData('Modify :codeHTML');
+    },
+    function () {});
 }
 
 // Inline onclick attributes are not run inside the webview, so the Home button is handled here.
@@ -196,4 +207,13 @@ document.addEventListener('click', function (e) {
   e.preventDefault();
   e.stopPropagation();
   goHome(btn);
+}, true);
+
+// Edit button (pencil): same, one delegated listener, so it also works on a box added after the file was opened.
+document.addEventListener('click', function (e) {
+  var btn = e.target && e.target.closest ? e.target.closest('.ch-toolbar-button[title="Modified"]') : null;
+  if (!btn) return;
+  e.preventDefault();
+  e.stopPropagation();
+  modifyAction(btn);
 }, true);

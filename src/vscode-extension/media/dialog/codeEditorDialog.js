@@ -168,7 +168,7 @@ function fCodeEditorDialog(self) {
     width: 50px;
     background: var(--vscode-editor-background, #1e1e1e);
     border-right: 1px solid var(--vscode-editorGroup-border, #444444);
-    padding: 10px 0;
+    padding: 10px 0 20px 0;   /* bottom: 10px + the 10px horizontal scrollbar of the textarea */
     text-align: right;
     font-size: 13px;
     line-height: 20px;
@@ -247,6 +247,9 @@ function fCodeEditorDialog(self) {
     scrollbar-width: none;
     -ms-overflow-style: none;
     overflow: auto;
+    /* the textarea has a 10px horizontal scrollbar that this layer has not: add its height, so both
+       can scroll to the same last line (otherwise the lines drift apart at the bottom) */
+    padding-bottom: 20px;
 }
 .ced-highlight-layer::-webkit-scrollbar {
     width: 0;
@@ -261,7 +264,7 @@ function fCodeEditorDialog(self) {
 .ced-editor-textarea {
     background: transparent;
     color: transparent;
-    caret-color: var(--vscode-editorCursor-foreground, #ffffff);
+    caret-color: #000;   /* set from the text colour by updateHighlighting(), so it shows on light and dark themes */
     z-index: 2;
     resize: none;
     outline: none;
@@ -295,18 +298,30 @@ function fCodeEditorDialog(self) {
     display: block;
 }
 
-/* Syntax Highlighting Colors - VSCode Dark+ */
-.tok-tag { color: #569cd6; }
-.tok-attr { color: #9cdcfe; }
-.tok-string { color: #ce9178; }
-.tok-comment { color: #6a9955; font-style: italic; }
-.tok-keyword { color: #c586c0; }
-.tok-property { color: #9cdcfe; }
-.tok-value { color: #ce9178; }
-.tok-selector { color: #d7ba7d; }
-.tok-punctuation { color: #808080; }
-.tok-important { color: #569cd6; font-weight: bold; }
-.tok-number { color: #b5cea8; }
+/* Syntax Highlighting Colors - vivid, dark theme (default) */
+.tok-tag { color: #4fc1ff; font-weight: 600; }
+.tok-attr { color: #ffd166; }
+.tok-string { color: #7ee787; }
+.tok-comment { color: #7f8c8d; font-style: italic; }
+.tok-keyword { color: #ff79c6; font-weight: 600; }
+.tok-property { color: #8be9fd; }
+.tok-value { color: #ffb86c; }
+.tok-selector { color: #f1fa8c; font-weight: 600; }
+.tok-punctuation { color: #a0a8b8; }
+.tok-important { color: #ff5555; font-weight: bold; }
+.tok-number { color: #bd93f9; }
+/* light theme (chosen automatically from the editor background) */
+.ced-light .tok-tag { color: #0b57d0; font-weight: 600; }
+.ced-light .tok-attr { color: #b45309; }
+.ced-light .tok-string { color: #0f8a3c; }
+.ced-light .tok-comment { color: #8a8f98; font-style: italic; }
+.ced-light .tok-keyword { color: #a21caf; font-weight: 600; }
+.ced-light .tok-property { color: #0e7490; }
+.ced-light .tok-value { color: #c2410c; }
+.ced-light .tok-selector { color: #be185d; font-weight: 600; }
+.ced-light .tok-punctuation { color: #8b7355; }
+.ced-light .tok-important { color: #dc2626; font-weight: bold; }
+.ced-light .tok-number { color: #7c3aed; }
 
 /* ===== Status Bar (VSCode Aligned) ===== */
 .ced-buttons-bar {
@@ -511,65 +526,83 @@ function fCodeEditorDialog(self) {
     };
 
     // Improved syntax highlighting with proper regex order
+    // One pass tokenizer (a token is never re-scanned, so the markup of a span can not be coloured again).
     this.highlightCode = function(code, lang) {
         if (!code) return '';
-        
-        // Escape HTML
-        var escaped = code
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;');
-        
+        function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+        function sp(cls, t) { return '<span class="tok-' + cls + '">' + esc(t) + '</span>'; }
+        var out = '', m;
+
         if (lang === 'css') {
-            // Process CSS - order matters!
-            var result = escaped;
-            
-            // 1. Comments first
-            result = result.replace(/(\/\*[\s\S]*?\*\/)/g, '<span class="tok-comment">$1</span>');
-            
-            // 2. Strings
-            result = result.replace(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/g, '<span class="tok-string">$1</span>');
-            
-            // 3. !important
-            result = result.replace(/(!important)/gi, '<span class="tok-important">$1</span>');
-            
-            // 4. Numbers with units
-            result = result.replace(/\b(\d*\.?\d+(px|em|rem|%|vh|vw|vmin|vmax|ch|ex|s|ms|deg|rad|turn)?)\b/gi, '<span class="tok-number">$1</span>');
-            
-            // 5. Selectors (class, id)
-            result = result.replace(/(#[a-z0-9_-]+|\.[a-z0-9_-]+)/gi, '<span class="tok-selector">$1</span>');
-            
-            // 6. Properties
-            result = result.replace(/([a-z-]+)(\s*:)/gi, function(match, prop, colon) {
-                return '<span class="tok-property">' + prop + '</span>' + colon;
-            });
-            
-            return result;
-            
-        } else { // html
-            var result = escaped;
-            
-            // 1. Comments first
-            result = result.replace(/(&lt;!--[\s\S]*?--&gt;)/g, '<span class="tok-comment">$1</span>');
-            
-            // 2. DOCTYPE
-            result = result.replace(/(&lt;!DOCTYPE[^&]*&gt;)/gi, '<span class="tok-comment">$1</span>');
-            
-            // 3. Strings in attributes (must come before attr names)
-            result = result.replace(/([a-z-]+)(=)("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/gi, function(match, attr, eq, str) {
-                return '<span class="tok-attr">' + attr + '</span>' + eq + '<span class="tok-string">' + str + '</span>';
-            });
-            
-            // 4. Tag names
-            result = result.replace(/(&lt;\/?)([a-z][a-z0-9]*)/gi, function(match, bracket, tag) {
-                return bracket + '<span class="tok-tag">' + tag + '</span>';
-            });
-            
-            // 5. Punctuation
-            result = result.replace(/(&lt;\/?|&gt;|\/&gt;)/g, '<span class="tok-punctuation">$1</span>');
-            
-            return result;
+            var re = /\/\*[\s\S]*?\*\/|"(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?|!\s*important|@[\w-]+|#[\w-]+|-?(?:\d*\.\d+|\d+)(?:[a-z%]+)?|-?[a-z_][\w-]*|[{};:(),]|\s+|[\s\S]/gi;
+            var depth = 0, kind = 'sel', inValue = false, atStart = true;
+            // what starts here: a declaration (up to ; or }) or a selector / at-rule (up to {)
+            function kindAt(pos) {
+                var i = pos, q = null;
+                for (; i < code.length; i++) {
+                    var c = code[i];
+                    if (q) { if (c === q) q = null; continue; }
+                    if (c === '"' || c === "'") { q = c; continue; }
+                    if (c === '{') return 'sel';
+                    if (c === ';' || c === '}') return 'decl';
+                }
+                return 'decl';
+            }
+            while ((m = re.exec(code)) !== null) {
+                var t = m[0], c0 = t[0];
+                if (c0 === '/' && t[1] === '*') { out += sp('comment', t); continue; }
+                if (/^\s+$/.test(t)) { out += t; continue; }
+                if (atStart && /[\w.#@\-*:\[>+~]/.test(c0) && !/^[{};]/.test(t)) {
+                    kind = depth === 0 ? 'sel' : kindAt(m.index);
+                    atStart = false; inValue = false;
+                }
+                if (t === '{') { out += sp('punctuation', t); depth++; atStart = true; inValue = false; continue; }
+                if (t === '}') { out += sp('punctuation', t); depth = Math.max(0, depth - 1); atStart = true; inValue = false; continue; }
+                if (t === ';') { out += sp('punctuation', t); atStart = true; inValue = false; continue; }
+                if (t === ':' && kind === 'decl' && !inValue) { out += sp('punctuation', t); inValue = true; continue; }
+                if (c0 === '"' || c0 === "'") { out += sp('string', t); continue; }
+                if (/^!/.test(t)) { out += sp('important', t); continue; }
+                if (c0 === '@') { out += sp('keyword', t); continue; }
+                if (kind === 'sel') {
+                    if (/^[\w.#-]/.test(c0) && !/^\d/.test(c0) || c0 === '#') out += sp('selector', t);
+                    else out += sp('punctuation', t);
+                    continue;
+                }
+                // declaration
+                if (!inValue) { out += /^[a-z_-]/i.test(c0) ? sp('property', t) : esc(t); continue; }
+                if (c0 === '#' || /^-?(?:\d|\.\d)/.test(t)) { out += sp('number', t); continue; }
+                if (/^-?[a-z_]/i.test(t)) {
+                    var nx = code.charAt(re.lastIndex);
+                    out += sp(nx === '(' ? 'keyword' : 'value', t); continue;
+                }
+                out += /^[(),]$/.test(t) ? sp('punctuation', t) : esc(t);
+            }
+            return out;
         }
+
+        // html
+        var reH = /<!--[\s\S]*?(?:-->|$)|<![a-z][^>]*>?|<\/?[a-z][^>]*>?|&[#\w]+;?/gi, last = 0;
+        while ((m = reH.exec(code)) !== null) {
+            out += esc(code.slice(last, m.index));
+            last = reH.lastIndex;
+            var tk = m[0];
+            if (tk[0] === '&') { out += sp('keyword', tk); continue; }
+            if (tk.indexOf('<!') === 0) { out += sp('comment', tk); continue; }
+            var tm = /^(<\/?)([a-z][\w:-]*)([\s\S]*?)(\/?>?)$/i.exec(tk);
+            if (!tm) { out += esc(tk); continue; }
+            out += sp('punctuation', tm[1]) + sp('tag', tm[2]);
+            var rest = tm[3], reA = /([^\s=\/"'<>]+)(\s*=\s*)?("[^"]*"?|'[^']*'?|[^\s"'=<>`]+)?|\s+|[\s\S]/g, am;
+            while ((am = reA.exec(rest)) !== null) {
+                if (am[1]) {
+                    out += sp('attr', am[1]);
+                    if (am[2]) out += sp('punctuation', am[2]);
+                    if (am[3]) out += sp('string', am[3]);
+                } else out += esc(am[0]);
+            }
+            if (tm[4]) out += sp('punctuation', tm[4]);
+        }
+        out += esc(code.slice(last));
+        return out;
     };
 
     this.updateHighlighting = function() {
@@ -578,6 +611,12 @@ function fCodeEditorDialog(self) {
         // Add trailing newline to match textarea behavior
         var highlighted = selfDialog.highlightCode(code, selfDialog.language);
         highlightLayer.innerHTML = highlighted + '\n';
+        try {   // light or dark theme: pick the token palette from the brightness of the editor background
+            var m = getComputedStyle(highlightLayer.parentNode).backgroundColor.match(/[\d.]+/g) || [];
+            var lum = m.length >= 3 ? (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) : 0;
+            highlightLayer.classList.toggle('ced-light', lum > 140);
+        } catch (e) {}
+        try { codeEditor.style.caretColor = getComputedStyle(highlightLayer).color; } catch (e) {}
     };
 
     this.updateLineNumbers = function() {
