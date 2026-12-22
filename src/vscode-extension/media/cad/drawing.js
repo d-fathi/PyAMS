@@ -561,7 +561,7 @@ self.makePyAMSPlot = function(results, options) {
             type: 'linear', domain: domain, anchor: 'x' + suffix,
             gridcolor: '#e0e0e0', showgrid: true,
             exponentformat: 'SI',
-            title: { text: units[r - 1 - nW] }
+            title: { text: (isAC && units[r - 1 - nW] === 'dB') ? 'Magnitude [dB]' : (isAC && units[r - 1 - nW] === '°') ? 'Phase [deg]' : units[r - 1 - nW] }
         };
     }
     if (annotations.length) layout.annotations = annotations;

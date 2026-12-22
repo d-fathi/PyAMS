@@ -2,6 +2,14 @@
 
 All notable changes to PyAMS will be documented in this file.
 
+## [1.1.0] - 2026-12-22
+
+### Added
+- Seven new example circuits (menu Examples): **Chua's Circuit**, **Lorenz Attractor**, **Van der Pol Oscillator**, **Lotka-Volterra Predator-Prey**, **SIR Epidemic Model**, **Thermostat** and **DC Motor Speed Control (PID)**, built with the Control library. Several use the simulation option `order = 2` (second order); its description in the Options dialog was improved.
+
+### Fixed
+- Same fixes as PyAMS software 1.1.0 for the shared editor: selection box of the Port and VCC Power symbols (whole symbol, updated on edit, rotate and flip); AC plot axes titled "Magnitude [dB]" and "Phase [deg]"; HTML box (edit button on a new box, card filling the box, narrow box reflow); HTML/CSS code editor (visible cursor, vivid syntax colours, line numbers aligned).
+
 ## [1.0.0] - 2026-12-18
 
 ### Added

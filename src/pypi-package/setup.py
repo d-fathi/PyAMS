@@ -7,7 +7,7 @@ long_description = (HERE / "README.md").read_text(encoding="utf-8")
 
 setup(
     name="pyams_lib",
-    version="1.0.0",
+    version="1.1.2",
     author="Dhiabi.Fathi",
     author_email="dhiabi.fathi@gmail.com",
     maintainer="Dhiabi.Fathi",
@@ -51,7 +51,7 @@ setup(
         "Source": "https://github.com/d-fathi/pyams",
         "Documentation": "https://pyams-lib.readthedocs.io/",
         "Bug Tracker": "https://github.com/d-fathi/pyams/issues",
-        "Support": "https://github.com/d-fathi/pyams/discussions",
-        "Donate": "https://ko-fi.com/pyams",
+        "Support": "https://www.patreon.com/pyams",
+        "Youtube": "https://www.youtube.com/@ypyams",
     },
 )

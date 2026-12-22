@@ -29,7 +29,7 @@ var PYAMS_OPTIONS = [
     { name: 'lte',      type: 'number', 'default': 1e-4,  description: 'Relative local-error tolerance (with adaptive)' },
     { name: 'lte_abs',  type: 'number', 'default': 1e-6,  description: 'Absolute local-error tolerance in volts (with adaptive)' },
     { name: 'max_step', type: 'optional', 'default': null, defaultText: 'None (20×step)', description: 'Largest internal step (with adaptive); lower it if a pulse is shorter than the step' },
-    { name: 'order',    type: 'order',  'default': 1,     description: '1 = backward Euler (robust), 2 = BDF2 (more accurate, less stable)' },
+    { name: 'order',    type: 'order',  'default': 1,     description: '1 = backward Euler (robust, default). 2 = second order: BDF2 for ddt() and the trapezoidal rule for idt() (Integrator, PID...): far more accurate for oscillators and chaotic systems, but it can ring a little at sudden jumps' },
     { name: 'func',     type: 'choice', 'default': 'db & phase',  choices: ['db & phase', 'mag & phase', 'db', 'mag', 'phase'], description: 'AC results are drawn in dB & phase by default' },
     { name: 'second_sweep', type: 'bool', 'default': false, description: 'Use a second sweep for analysis' }
 ];

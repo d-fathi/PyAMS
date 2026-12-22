@@ -2,7 +2,7 @@
 
 All notable changes to PyAMS will be documented in this file.
 
-## [1.1.0] - in development
+## [1.1.0] - 2026-12-22
 
 ### Fixed
 - HTML box: a narrow box is laid out on a narrower page (the text is less shrunk) and the blocks (e.g. the two columns) go under each other instead of staying side by side.

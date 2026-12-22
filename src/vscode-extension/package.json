@@ -1,7 +1,7 @@
 {
   "name": "PyAMS",
   "displayName": "PyAMS - Python for Analog and Mixed Signals",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publisher": "PyAMS",
   "icon": "image/logo.png",
   "engines": {
