@@ -5,6 +5,9 @@ All notable changes to PyAMS will be documented in this file.
 ## [1.1.0] - in development
 
 ### Fixed
+- HTML box: a narrow box is laid out on a narrower page (the text is less shrunk) and the blocks (e.g. the two columns) go under each other instead of staying side by side.
+- HTML box: the edit (pencil) button did nothing on a box added in the current session (it only worked after the file was reopened). The box card now fills the whole box, so its edges are at the selection points when the width or height changes.
+- Examples opened from the Start Page are no longer shown as modified: closing one that was not edited asks nothing. They are still opened as untitled copies, so the bundled file is never changed; after an edit, Save asks where to save.
 - HTML/CSS code editor: new, more vivid syntax colours (a palette for the light theme and one for the dark theme, chosen from the editor background). The highlighter is now a single pass tokenizer, which also fixes stray text such as `ok-comment">` shown before HTML comments.
 - HTML/CSS code editor: the text cursor was invisible on the light theme (it was always white); it now takes the text colour. The line numbers and the text no longer drift apart at the bottom of a long file with a horizontal scrollbar.
 - AC analysis plot: the y axes are now titled "Magnitude [dB]" and "Phase [deg]" instead of "dB" and "°".

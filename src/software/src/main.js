@@ -428,8 +428,9 @@ async function confirmClose(doc) {
     return true;
 }
 
-function openDocument(fileType, filePath, content, displayName) {
+function openDocument(fileType, filePath, content, displayName, clean) {
     const doc = new Doc(fileType, filePath, content, displayName);
+    if (clean) doc.savedIndex = 0;   // untitled, but not modified: nothing to save until the user edits it
     const start = tabs.find((t) => t.kind === 'start');
     addTab('doc', doc);
     if (start) closeTab(start);
@@ -482,7 +483,7 @@ function openExample(filePath) {
         }
         const content = fs.readFileSync(filePath, 'utf8');
         const type = typeOfFile(filePath) || 'dcs';
-        return openDocument(type, null, content, path.basename(filePath, path.extname(filePath)));
+        return openDocument(type, null, content, path.basename(filePath, path.extname(filePath)), true);
     } catch (err) {
         dialog.showErrorBox('PyAMS', 'Could not open the example:\n' + err.message);
         return null;

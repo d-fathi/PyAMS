@@ -240,13 +240,21 @@
 [name="htmlCode"] .chtool {
     max-width: none;
     margin: 0;
+    height: 100%;          /* the card fills the box, so it ends at the selection points */
+    box-sizing: border-box;
 }
 
 [name="htmlCode"] .ch {
     max-width: none;
     margin: 0;
+    height: 100%;
     min-height: 100%;
+    overflow: hidden;
 }
+
+/* narrow box on the drawing: the blocks go under each other (the @media rule above looks at the window, not at the box) */
+.ch-narrow .ch-grid { flex-direction: column; }
+.ch-narrow .ch-col { min-width: 100%; }
 
 /* ===== Enlarged view opened by the Home button ===== */
 #chViewerOverlay {
