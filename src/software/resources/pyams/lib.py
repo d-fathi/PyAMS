@@ -58,6 +58,20 @@ Transient options (``circuit.analysis(mode="tran", ..., **options)``)
                    largest internal step (default 20*step).  It only has an
                    effect when some model uses ddt().  A pulse much shorter
                    than max_step can be stepped over: lower max_step then.
+    on_step=fn     control from Python: ``fn(t, v, circuit)`` is called after every
+                   accepted time step. ``v`` maps each output name to its value at
+                   t. The function may change a parameter with
+                   ``circuit.set("V1.Vdc", 0)`` (used from the next step; the
+                   original values come back when the run ends) and may return
+                   ``"stop"`` to end the run early (the results keep the points
+                   up to t). It is not called for rejected or retried steps.
+                   Example, a thermostat::
+
+                       def control(t, v, ckt):
+                           if v['T'] > 21: ckt.set('H.Pw', 0)
+                           elif v['T'] < 19: ckt.set('H.Pw', 1000)
+                       circuit.analysis(mode='tran', stop=3600, step=1,
+                                        on_step=control)
     reltol=...     Newton convergence tolerance (default 1e-6).
 Defaults reproduce a fixed-step backward-Euler run exactly as before.
 
@@ -120,6 +134,10 @@ __all__ = ['signal', 'dsignal', 'param', 'model', 'voltage', 'current', 'time', 
 
 class SimulationError(RuntimeError):
     """Raised when a circuit cannot be built or solved."""
+
+
+class _StopRun(Exception):
+    """Raised inside the time loop when on_step() asks to stop the run."""
 
 
 # ------------------------------------------------------------------------------
@@ -995,8 +1013,10 @@ class circuit:
                             max_step=None,    # largest internal step (20*step)
                             scale='dec',      # AC frequency sweep: dec / oct / lin
                             event_step=1e-9,  # digital models: step right after an event
-                            order=1)          # ddt(): 1 = backward Euler,
+                            order=1,          # ddt(): 1 = backward Euler,
                                               #        2 = variable-step BDF2
+                            on_step=None)     # tran: fn(t, v, circuit) after every
+                                              # accepted step (see Circuit.set)
         self.stats = {}
         self.mode = None
         self.dc_sweep = None            # DC sweep (analysis(param=...))
@@ -1024,6 +1044,8 @@ class circuit:
         self._dinit = False         # settling the initial state (operating point)
         self._immediate = []        # changes with zero delay, applied after the pass
         self._dtol = 1e-12
+        self._running = False       # a run is in progress (models frozen)
+        self._restore = {}          # parameters changed by set() during a run
 
     # -- description ---------------------------------------------------------
     def addElements(self, elements):
@@ -1106,6 +1128,23 @@ class circuit:
         self.options.update(options)
         self.mode, self.start, self.stop, self.step = mode, float(start), stop, step
         self.dc_sweep = dc_sweep
+
+    def set(self, param, value):
+        """Change a parameter: ``circuit.set("R1.R", 2200)``.
+
+        Before run() it sets the value for the following runs. Inside an
+        ``on_step`` callback it changes the parameter while the transient
+        runs; the new value is used from the next time step. The values that
+        the run changed are put back when it ends, so run() can be repeated.
+        """
+        ename, pname = self._resolve_param(param)
+        value = float(value)
+        if self._running:
+            el = self._by_name[ename]
+            self._restore.setdefault((ename, pname), el.d[pname])
+            el.d[pname] = value
+        else:
+            getattr(self.elements[ename], pname).value = value
 
     def _resolve_param(self, param):
         """'Element.Parameter' -> (element name, parameter name), checked."""
@@ -2121,11 +2160,21 @@ class circuit:
 
         columns = [[] for _ in probes]
 
+        on_step = self.options['on_step'] if self.mode == 'tran' else None
+        if on_step is not None and not callable(on_step):
+            raise ValueError('on_step must be a function fn(t, v, circuit)')
+        stopped = []
+
         def record(x, t):
             time.value = t
             xl = x.tolist()
             for col, (_, _, fn) in zip(columns, probes):
                 col.append(fn(xl))
+            if on_step is not None:
+                v = {name: col[-1] for name, col in zip(names, columns)}
+                if on_step(t, v, self) in ('stop', 'STOP', True):
+                    stopped.append(t)
+                    raise _StopRun()
 
         self._dyn = []
         self._dig = [el for el in self._elems
@@ -2154,6 +2203,9 @@ class circuit:
         ok = False
         _active['circuit'] = self
         self._freeze()
+        self._running = True
+        self._restore = {}
+        acc_t = None
         try:
             if self.mode == 'tran' and self.options['uic']:
                 # 'use initial conditions': skip the operating point and start
@@ -2176,7 +2228,6 @@ class circuit:
                 x = self._digital_settle(x, times[0])
             record(x, times[0])
             self._commit(x, times[0])
-            acc_t = None
             if self.mode == 'tran' and self.options['adaptive'] and self._dyn:
                 acc_t = [times[0]]
                 self._run_adaptive(x, times[0], times[-1], record, acc_t, prog)
@@ -2188,13 +2239,29 @@ class circuit:
                     if prog is not None:
                         prog.update(k / n_steps, t1)
             ok = True
+        except _StopRun:
+            ok = True                        # on_step() ended the run early
         finally:
+            for (en, pn), old in self._restore.items():
+                self._by_name[en].d[pn] = old
+            self._restore = {}
+            self._running = False
             self._unfreeze()
             _active['circuit'] = None
             self._h = None
             if prog is not None:
                 prog.close(ok)
 
+        if stopped:                          # keep only the points up to the stop
+            t_end = stopped[0]
+            if acc_t is not None:
+                if len(acc_t) < len(columns[0]):
+                    acc_t.append(t_end)
+                times = times[times <= t_end + 1e-15 * max(1.0, abs(t_end))]
+                if times.size == 0 or times[-1] < t_end:
+                    times = np.append(times, t_end)
+            else:
+                times = times[:len(columns[0])]
         self._out_names = names
         self._units = {name: unit for name, unit, _ in probes}
         self.results = {'time': times}
