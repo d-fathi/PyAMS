@@ -2,6 +2,11 @@
 
 All notable changes to PyAMS will be documented in this file.
 
+## [1.2.0] - in development
+
+### Added
+- **`on_step` callback** for transient analysis: `circuit.analysis(mode='tran', ..., on_step=fn)` calls `fn(t, v, circuit)` after every accepted time step, with the output values `v`. It can change a parameter with the new **`circuit.set("Element.Parameter", value)`** (used from the next step; the original values are put back when the run ends) and can return `"stop"` to end the run early. Works with fixed and adaptive steps.
+
 ## [1.1.0] - 2026-12-22
 
 ### Fixed
