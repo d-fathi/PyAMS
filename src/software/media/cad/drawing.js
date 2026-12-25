@@ -89,7 +89,7 @@ self.setSymbolDescription = function () {
         var zoom = parseFloat(sym.getAttribute("zoom"));
         var scrollLeft = parseInt(sym.getAttribute("left"));
         var scrollTop = parseInt(sym.getAttribute("top"));
-        try { liveSimulation.setSettings({ step: sym.getAttribute("livestep"), rate: sym.getAttribute("liverate") }); } catch (e) {}
+        try { liveSimulation.setSettings({ step: sym.getAttribute("livestep"), rate: sym.getAttribute("liverate"), current: sym.getAttribute("livecurrent") }); } catch (e) {}
         self.grid.zoom = zoom;
         self.grid.pageSize(width, height);
         self.grid.area.areaGlobal.scrollTo({
@@ -109,7 +109,7 @@ self.setSymbolDescription = function () {
 
 self.getSymbolDescription = function () {
         var sym = document.getElementById("sym").firstChild;
-        var liveOld = { step: sym.getAttribute("livestep"), rate: sym.getAttribute("liverate") };
+        var liveOld = { step: sym.getAttribute("livestep"), rate: sym.getAttribute("liverate"), current: sym.getAttribute("livecurrent") };
         [...sym.attributes].forEach(attr => {sym.removeAttribute(attr.name);});
         sym.setAttribute("width", self.grid.width);
         sym.setAttribute("height", self.grid.height);
@@ -123,6 +123,7 @@ self.getSymbolDescription = function () {
         if (!ls) ls = liveOld;
         if (ls && ls.step) sym.setAttribute("livestep", ls.step);
         if (ls && ls.rate) sym.setAttribute("liverate", ls.rate);
+        if (ls && ls.current === "1") sym.setAttribute("livecurrent", "1");
     }
 
  self.getSymbol = function () {

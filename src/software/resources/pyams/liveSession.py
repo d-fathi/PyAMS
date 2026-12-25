@@ -7,6 +7,7 @@ Usage:  python liveSession.py <extension_dir> <code_file> <config_json_file>
                "rate": 1.0,                    circuit seconds per real second (null = as fast as possible)
                "stop": null,                   optional circuit time limit ("5s")
                "uic": false,
+               "currents": false,              true: also send the pin currents (current flow animation)
                "report": 0.04,                 real seconds between two updates sent to the page
                "outputs": ["in", "out"],       signals for the scope  (node names / "Element.signal")
                "widgets": {                    every widget by its full ref  <part>.<widget>
@@ -22,6 +23,7 @@ Usage:  python liveSession.py <extension_dir> <code_file> <config_json_file>
 Lines read from stdin (one JSON object each):
     {"cmd": "input", "ref": "X1.sw1", "value": 1}
     {"cmd": "pause"} {"cmd": "resume"} {"cmd": "reset"} {"cmd": "stop"}
+    {"cmd": "currents", "value": true}           switch the pin currents on / off
     {"cmd": "rate", "value": 0.5}                circuit seconds per real second (null = fastest)
 
 Lines written to stdout (one JSON object each):
@@ -29,6 +31,8 @@ Lines written to stdout (one JSON object each):
     {"event": "ready",   "elements": [...], "outputs": [...]}                       once, after the start point
     {"event": "widgets", "t": 0.0123, "values": {"X1.led": 0, ...}}                 only values that changed
     {"event": "scope",   "t": [..], "series": {"in": [..], "out": [..]}}            new samples since the last one
+    {"event": "currents","t": 0.0123, "values": {"R1": {"out": 0.01, "0": -0.01}}}   current INTO each element at each node,
+                                                                                    only when config "currents" is true (or cmd currents)
     {"event": "status",  "t": 0.0123, "state": "running|paused", "speed": 0.99, "late": false}
     {"event": "error",   "message": "..."}                                          last line on failure
     {"event": "end",     "t": 0.5}                                                  last line otherwise
@@ -99,6 +103,7 @@ class Session:
         self.runner = LiveRunner(cir, step, outputs + [n for n in nodes if n not in outputs],
                                  uic=bool(self.cfg.get('uic')))
         self.scope_names = outputs
+        self.runner.want_currents = bool(self.cfg.get('currents'))
         self.scale = {}
         for ref, w in widgets.items():
             if w.get('dir', 'out') != 'out':
@@ -149,6 +154,12 @@ class Session:
         for n in self.scope_names:
             self.scope_y[n].append(finite(values[n]))
 
+    def push_currents(self, t):
+        if self.runner.want_currents:
+            vals = {el: {n: finite(i) or 0.0 for n, i in pins.items()}
+                    for el, pins in self.runner.pin_currents().items()}
+            emit(event='currents', t=t, values=vals)
+
     def flush_scope(self):
         if self.scope_t:
             emit(event='scope', t=self.scope_t, series=self.scope_y)
@@ -178,6 +189,9 @@ class Session:
             else:
                 self.runner.set_param(w['element'], w['name'], float(cmd['value']))
             return None
+        if c == 'currents':
+            self.runner.want_currents = bool(cmd.get('value'))
+            return None
         if c == 'rate':
             v = cmd.get('value')
             self.rate = None if v is None else float(v)
@@ -203,6 +217,7 @@ class Session:
             self.push_scope(st, vals)
         self.flush_scope()
         self.push_widgets(t)
+        self.push_currents(t)
         emit(event='status', t=t, state=self.state, speed=finite(info['speed']), late=bool(info['late']))
 
     def run(self):

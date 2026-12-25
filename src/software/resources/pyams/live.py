@@ -60,6 +60,8 @@ class LiveRunner:
         self._hooked = []           # elements whose model defines live()
         self._digital = []          # elements with digital() (empty with older versions of pyams)
         self._reads = {}            # key -> (element, kind, name)  readings for output widgets
+        self.want_currents = False  # True: keep the pin currents of the last step (current flow animation)
+        self._pin_i = {}
 
     # -- life cycle ----------------------------------------------------------
     def begin(self, t0=0.0):
@@ -169,6 +171,29 @@ class LiveRunner:
                     type(exc).__name__, exc))
         self._last = {name: float(fn(xl)) for name, _, fn in self._probes}
         self._x = xl
+        if self.want_currents:
+            self._pin_i = self._pin_currents(xl)
+
+    def _pin_currents(self, xl):
+        """{element: {node: current flowing from the node INTO the element}} at the point xl.
+        Called before the step is committed, so ddt() terms (capacitors ...) are right."""
+        cir = self.cir
+        names = {i: n for n, i in cir._node_index.items() if i >= 0}
+        out = {}
+        for el in cir._elems:
+            F = [0.0] * cir._size
+            try:
+                cir._stamp(el, xl, F, None, False)
+            except Exception:
+                continue
+            cur = {names[i]: F[i] for i in range(cir._n_nodes) if i in names and F[i] != 0.0}
+            if cur:
+                cur['0'] = -sum(cur.values())            # what the reference node takes (KCL of the element)
+                out[el.name] = cur
+        return out
+
+    def pin_currents(self):
+        return self._pin_i
 
     def watch(self, key, element, kind, name):
         """Register a reading for an output widget.  kind: 'param' (a value written by live()

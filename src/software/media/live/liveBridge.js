@@ -91,12 +91,13 @@ var liveBridge = (function () {
         try { code = generateCodePyofCircuit(); } catch (e) { log('Cannot build the circuit code: ' + e.message, 'error'); return false; }
         var config = {
             step: opts.step || '1ms', rate: (opts.rate === undefined ? 1 : opts.rate), report: 0.04,
-            outputs: ch, widgets: wc.widgets
+            outputs: ch, widgets: wc.widgets, currents: liveCurrent.isEnabled()
         };
         if (opts.stop) config.stop = opts.stop;
         session++; active = true; inputsSent = false;
         try { liveScope.clear(); } catch (e) {}
         try { liveProbe.begin(); } catch (e) {}
+        try { liveCurrent.begin(); } catch (e) {}
         liveWidgetRT.demo = false;
         liveWidgetRT.start();
         liveWidgetRT.onInput = function (ref, value) { if (active) post({ type: 'liveSend', cmd: { cmd: 'input', ref: ref, value: value } }); };
@@ -105,17 +106,24 @@ var liveBridge = (function () {
         return true;
     }
     function cmd(o) { if (active) post({ type: 'liveSend', cmd: o }); }
-    function pause() { cmd({ cmd: 'pause' }); liveWidgetRT.pause(); }
-    function resume() { cmd({ cmd: 'resume' }); liveWidgetRT.start(); setState('running'); }
-    function reset() { cmd({ cmd: 'reset' }); try { liveScope.clear(); } catch (e) {} try { liveProbe.clear(); } catch (e) {} liveWidgetRT.reset(); }
+    function pause() { cmd({ cmd: 'pause' }); liveWidgetRT.pause(); try { liveCurrent.pause(true); } catch (e) {} }
+    function resume() { cmd({ cmd: 'resume' }); liveWidgetRT.start(); try { liveCurrent.pause(false); } catch (e) {} setState('running'); }
+    function reset() { cmd({ cmd: 'reset' }); try { liveCurrent.begin(); } catch (e) {} try { liveScope.clear(); } catch (e) {} try { liveProbe.clear(); } catch (e) {} liveWidgetRT.reset(); }
     function setRate(r) { cmd({ cmd: 'rate', value: r }); }
     function stop() {
         if (!active) return;
         active = false; post({ type: 'liveStop' });
         try { liveProbe.end(); } catch (e) {}
+        try { liveCurrent.end(); } catch (e) {}
         liveWidgetRT.onInput = null; liveWidgetRT.demo = true; liveWidgetRT.stop();
         setState('idle');
     }
+    // "Current flow" option changed while a run is going on
+    api.setCurrents = function (on) {
+        if (!active) return;
+        cmd({ cmd: 'currents', value: !!on });
+        try { if (on) liveCurrent.begin(); else liveCurrent.end(); } catch (e) {}
+    };
     api.available = available; api.start = start; api.pause = pause; api.resume = resume; api.reset = reset;
     api.setRate = setRate; api.stop = stop;
     api.isActive = function () { return active; };
@@ -128,6 +136,7 @@ var liveBridge = (function () {
         switch (ev.event) {
             case 'ready': setState('running', { elements: ev.elements }); break;
             case 'widgets': liveWidgetRT.setValues(ev.values || {}); break;
+            case 'currents': try { liveCurrent.update(ev.values || {}); } catch (e) {} break;
             case 'scope': {
                 var t = ev.t || [], s = ev.series || {};
                 for (var i = 0; i < t.length; i++) {
@@ -140,8 +149,8 @@ var liveBridge = (function () {
             }
             case 'status': setState(ev.state === 'paused' ? 'paused' : 'running', { t: ev.t, speed: ev.speed, late: ev.late }); break;
             case 'log': log(ev.message, ev.level); break;
-            case 'error': try { liveProbe.end(); } catch (e) {} log(ev.message + (ev.line ? ' (line ' + ev.line + ')' : ''), 'error'); active = false; liveWidgetRT.onInput = null; liveWidgetRT.demo = true; liveWidgetRT.stop(); setState('error', { message: ev.message }); break;
-            case 'end': try { liveProbe.end(); } catch (e) {} active = false; liveWidgetRT.onInput = null; liveWidgetRT.demo = true; liveWidgetRT.stop(); setState('idle', { t: ev.t }); break;
+            case 'error': try { liveProbe.end(); } catch (e) {} try { liveCurrent.end(); } catch (e) {} log(ev.message + (ev.line ? ' (line ' + ev.line + ')' : ''), 'error'); active = false; liveWidgetRT.onInput = null; liveWidgetRT.demo = true; liveWidgetRT.stop(); setState('error', { message: ev.message }); break;
+            case 'end': try { liveProbe.end(); } catch (e) {} try { liveCurrent.end(); } catch (e) {} active = false; liveWidgetRT.onInput = null; liveWidgetRT.demo = true; liveWidgetRT.stop(); setState('idle', { t: ev.t }); break;
         }
     }
     window.addEventListener('message', function (e) {
