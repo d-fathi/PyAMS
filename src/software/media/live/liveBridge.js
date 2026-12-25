@@ -20,7 +20,7 @@
 var liveBridge = (function () {
     'use strict';
     var api = { onState: null, onLog: null };
-    var active = false, state = 'idle', session = 0, inputsSent = false;
+    var active = false, state = 'idle', session = 0, gotCurrents = false, inputsSent = false;
 
     function post(m) { if (typeof vscode !== 'undefined' && vscode && vscode.postMessage) { vscode.postMessage(m); return true; } return false; }
     function setState(s, info) { state = s; if (typeof api.onState === 'function') { try { api.onState(s, info || {}); } catch (e) {} } }
@@ -97,7 +97,8 @@ var liveBridge = (function () {
         session++; active = true; inputsSent = false;
         try { liveScope.clear(); } catch (e) {}
         try { liveProbe.begin(); } catch (e) {}
-        try { liveCurrent.begin(); } catch (e) {}
+        gotCurrents = false;
+        try { if (liveCurrent.isEnabled()) { if (!liveCurrent.begin()) log('Current flow: cannot build the wire graph (see the console)', 'warn'); else { var d = liveCurrent._dbg(); log('Current flow: ' + d.nets + ' nets, ' + d.stubs + ' pins', 'info'); } } } catch (e) { log('Current flow: ' + e.message, 'warn'); }
         liveWidgetRT.demo = false;
         liveWidgetRT.start();
         liveWidgetRT.onInput = function (ref, value) { if (active) post({ type: 'liveSend', cmd: { cmd: 'input', ref: ref, value: value } }); };
@@ -134,9 +135,9 @@ var liveBridge = (function () {
     function onEvent(ev) {
         if (!active) return;
         switch (ev.event) {
-            case 'ready': setState('running', { elements: ev.elements }); break;
+            case 'ready': setState('running', { elements: ev.elements }); var sn = session; if (liveCurrent.isEnabled()) setTimeout(function () { if (active && sn === session && !gotCurrents) log('Current flow: Python sent no currents (is resources/pyams/live.py and liveSession.py the new version?)', 'warn'); }, 3000); break;
             case 'widgets': liveWidgetRT.setValues(ev.values || {}); break;
-            case 'currents': try { liveCurrent.update(ev.values || {}); } catch (e) {} break;
+            case 'currents': gotCurrents = true; try { liveCurrent.update(ev.values || {}); } catch (e) { log('Current flow: ' + e.message, 'warn'); } break;
             case 'scope': {
                 var t = ev.t || [], s = ev.series || {};
                 for (var i = 0; i < t.length; i++) {

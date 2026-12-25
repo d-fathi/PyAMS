@@ -135,7 +135,7 @@ var liveSimulation = (function () {
             else if (st === 'idle') setStatus('');
             showState();
         };
-        liveBridge.onLog = function (m, level) { if (level === 'error') setStatus(m, true); try { console.log('[live ' + level + '] ' + m); } catch (e) {} };
+        liveBridge.onLog = function (m, level) { if (level === 'error' || level === 'warn') setStatus(m, true); try { console.log('[live ' + level + '] ' + m); } catch (e) {} };
         function fmtT(t) { return t >= 1 ? t.toFixed(2) + ' s' : t >= 1e-3 ? (t * 1e3).toFixed(1) + ' ms' : (t * 1e6).toFixed(0) + ' us'; }
         panel.querySelector('#lpRate').addEventListener('change', function () { if (liveBridge.isActive()) liveBridge.setRate(rateValue()); settingsChanged(); });
         panel.querySelector('#lpStep').addEventListener('change', settingsChanged);

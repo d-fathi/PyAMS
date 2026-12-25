@@ -58,7 +58,7 @@ var liveCurrent = (function () {
         var l = line();
         l.setAttribute('x1', a[0]); l.setAttribute('y1', a[1]); l.setAttribute('x2', b[0]); l.setAttribute('y2', b[1]);
         layer.appendChild(l);
-        return { el: l, off: 0, flow: 0 };
+        return { el: l, off: 0, flow: 0, dir: 1, speed: 0 };
     }
 
     // ------------------------------------------------------------------ the wire graph of every net
@@ -72,12 +72,14 @@ var liveCurrent = (function () {
         nets = []; stubs = [];
 
         // wires by net id
-        var byId = {};
+        var byId = {}, idRef = {};
         Array.prototype.forEach.call(document.querySelectorAll('#sym polyline[name="net"]'), function (w) {
             var id = w.getAttribute('id'); if (id === null) return;
-            var pts = pairs(w.getAttribute('points'));
-            (byId[id] = byId[id] || { id: id, ref: w.getAttribute('ref'), segs: [], pins: [] });
-            for (var i = 0; i + 1 < pts.length; i++) byId[id].segs.push([pts[i], pts[i + 1]]);
+            var ref = w.getAttribute('ref'), pts = pairs(w.getAttribute('points'));
+            idRef[id] = ref;
+            // wires with the same net name are one electrical node (several wires can be joined at a T)
+            (byId[ref] = byId[ref] || { id: ref, ref: ref, segs: [], pins: [] });
+            for (var i = 0; i + 1 < pts.length; i++) byId[ref].segs.push([pts[i], pts[i + 1]]);
         });
 
         // pins of the simulated parts (std parts: ground, ports ... carry no current)
@@ -90,7 +92,7 @@ var liveCurrent = (function () {
             pins.forEach(function (pin) {
                 var g = pin.elem;
                 if (!g.childNodes[1] || g.childNodes[1].style.display !== 'none') return;     // not connected
-                var net = byId[g.getAttribute('netId')];
+                var net = byId[idRef[g.getAttribute('netId')]];
                 if (!net) return;
                 var p = pairs(g.getAttribute('points'));
                 if (p.length < 2) return;
@@ -178,11 +180,10 @@ var liveCurrent = (function () {
         stubs.forEach(function (s) { all.push(s); });
         all.forEach(function (e) {
             var a = Math.abs(e.flow);
-            if (!(a >= MIN_I)) { e.el.style.display = 'none'; e.speed = 0; return; }
             e.el.style.display = '';
-            e.dir = e.flow > 0 ? 1 : -1;
-            // 6 .. 24 units per second between 1 uA and 100 mA (then it stays)
-            e.speed = 6 + 18 * Math.min(1, Math.max(0, (Math.log(a) / Math.LN10 + 6) / 5));
+            if (a > 0) e.dir = e.flow > 0 ? 1 : -1;
+            // the dots slow down as the current falls: 24 units/s at 100 mA and above, 0 (stopped) at 1 uA and below
+            e.speed = a > 1e-6 ? 24 * Math.min(1, (Math.log(a) / Math.LN10 + 6) / 5) : 0;
         });
         kick();
     }
@@ -223,6 +224,7 @@ var liveCurrent = (function () {
         layer = null; nets = []; stubs = [];
     };
     api.isActive = function () { return active; };
+    api._flows = function () { var o = []; nets.forEach(function (n) { n.edges.forEach(function (e) { o.push(n.ref + ' ' + e.el.getAttribute('x1') + ',' + e.el.getAttribute('y1') + '>' + e.el.getAttribute('x2') + ',' + e.el.getAttribute('y2') + ' ' + e.flow.toExponential(2)); }); }); stubs.forEach(function (e) { o.push('pin ' + e.el.getAttribute('x1') + ',' + e.el.getAttribute('y1') + '>' + e.el.getAttribute('x2') + ',' + e.el.getAttribute('y2') + ' ' + e.flow.toExponential(2)); }); return o; };
     api._dbg = function () { return { active: active, nets: nets.length, stubs: stubs.length, pins: nets.map(function (n) { return n.pins.map(function (p) { return p.sref + ':' + p.node + ':' + p.first + ':' + (p.node_g ? 'g' : 'x'); }).join(','); }), order: nets.map(function (n) { return n.order.length; }) }; };
     return api;
 })();
