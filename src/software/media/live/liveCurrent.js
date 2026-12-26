@@ -150,8 +150,10 @@ var liveCurrent = (function () {
     }
 
     // ------------------------------------------------------------------ currents -> flow of every segment
+    var lastValues = null, mo = null, rebuildTimer = 0;
     api.update = function (values) {
         if (!active || !layer || !values) return;
+        lastValues = values;
         nets.forEach(function (net) {
             Object.keys(net.nodes).forEach(function (k) { net.nodes[k].d = 0; });
             net.pins.forEach(function (p) {
@@ -209,16 +211,33 @@ var liveCurrent = (function () {
     // ------------------------------------------------------------------ control
     api.setEnabled = function (on) { enabled = !!on; if (!enabled) api.end(); };
     api.isEnabled = function () { return enabled; };
+    // the circuit was edited while the simulation runs (a wire or a part was moved): rebuild the graph
+    function watch() {
+        unwatch();
+        var sym = document.getElementById('sym'); if (!sym || typeof MutationObserver === 'undefined') return;
+        mo = new MutationObserver(function () {
+            if (!active) return;
+            if (rebuildTimer) clearTimeout(rebuildTimer);
+            rebuildTimer = setTimeout(function () {
+                rebuildTimer = 0;
+                if (!active) return;
+                try { build(); if (lastValues) api.update(lastValues); } catch (e) { console.error('liveCurrent', e); }
+            }, 120);
+        });
+        mo.observe(sym, { childList: true, subtree: true, attributes: true, attributeFilter: ['points', 'transform', 'd', 'x1', 'y1', 'x2', 'y2'] });
+    }
+    function unwatch() { if (mo) { mo.disconnect(); mo = null; } if (rebuildTimer) { clearTimeout(rebuildTimer); rebuildTimer = 0; } }
     api.begin = function () {
         api.end();
         if (!enabled) return false;
         try { build(); } catch (e) { console.error('liveCurrent', e); layer = null; return false; }
-        active = true; paused = false; lastT = 0;
+        active = true; paused = false; lastT = 0; lastValues = null;
+        watch();
         return true;
     };
     api.pause = function (p) { paused = !!p; lastT = 0; };
     api.end = function () {
-        active = false;
+        active = false; unwatch(); lastValues = null;
         if (raf) { cancelAnimationFrame(raf); raf = 0; }
         var l = document.getElementById('liveFlow'); if (l && l.parentNode) l.parentNode.removeChild(l);
         layer = null; nets = []; stubs = [];
