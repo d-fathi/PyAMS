@@ -88,6 +88,7 @@ var liveSimulation = (function () {
                   '<option value="0.001">x 0.001</option><option value="max">Max</option></select></label>' +
               '</div>' +
               '<div class="lp-status" id="lpStatus"></div>' +
+              '<div class="lp-changed" id="lpChanged" style="display:none"><span>Circuit changed - restarting...</span> <button type="button" id="lpRestart">Restart now</button></div>' +
               '<div class="lp-sec">Widgets</div>' +
               '<div class="lp-list" id="lpControls"></div>' +
               '<div class="lp-note" id="lpNote"></div>' +
@@ -115,6 +116,12 @@ var liveSimulation = (function () {
             var el = panel.querySelector('#lpStatus'); if (!el) return;
             el.textContent = t || ''; el.classList.toggle('err', !!err);
         }
+        liveBridge.onStructure = function (on, ms) {
+            var c = panel.querySelector('#lpChanged'); if (!c) return;
+            c.style.display = on ? '' : 'none';
+            if (on) c.firstChild.textContent = 'Circuit changed - restarting in ' + Math.round(ms / 1000) + ' s...';
+        };
+        panel.querySelector('#lpRestart').addEventListener('click', function () { liveBridge.restart(); });
         function showNote() {
             var n = panel.querySelector('#lpNote'), r = liveBridge.available();
             panel.querySelector('#lpBadge').textContent = r ? 'Python' : 'Demo';

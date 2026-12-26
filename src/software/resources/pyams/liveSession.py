@@ -23,6 +23,7 @@ Usage:  python liveSession.py <extension_dir> <code_file> <config_json_file>
 Lines read from stdin (one JSON object each):
     {"cmd": "input", "ref": "X1.sw1", "value": 1}
     {"cmd": "pause"} {"cmd": "resume"} {"cmd": "reset"} {"cmd": "stop"}
+    {"cmd": "setparams", "element": "R1", "text": "R=220Ω"}   change parameters while running (time and state go on)
     {"cmd": "currents", "value": true}           switch the pin currents on / off
     {"cmd": "rate", "value": 0.5}                circuit seconds per real second (null = fastest)
 
@@ -188,6 +189,22 @@ class Session:
                 emit(event='log', message='input %s must be bound to a parameter' % cmd['ref'], level='warn')
             else:
                 self.runner.set_param(w['element'], w['name'], float(cmd['value']))
+            return None
+        if c == 'setparams':
+            # the user edited the parameters of an element in the drawing: {"cmd":"setparams","element":"R1","text":"R=220Ω"}
+            try:
+                from pyams.lib import _split_assignments, _parse_value
+                el = self.elements.get(cmd.get('element'))
+                if el is None:
+                    raise KeyError('unknown element %r' % cmd.get('element'))
+                for name, raw in _split_assignments(str(cmd.get('text') or '')).items():
+                    old = el._params.get(name)
+                    if old is None:
+                        raise ValueError('%s has no parameter %r' % (cmd['element'], name))
+                    v = _parse_value(raw, old.unit) if isinstance(raw, str) else float(raw)
+                    self.runner.set_param(cmd['element'], name, v)
+            except Exception as e:
+                emit(event='log', message='setparams: %s' % e, level='warn')
             return None
         if c == 'currents':
             self.runner.want_currents = bool(cmd.get('value'))
