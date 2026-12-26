@@ -81,6 +81,75 @@ var liveBridge = (function () {
         return pageIsCircuit() && (Object.keys(widgetConfig().widgets).length > 0 || scopeChannels().length > 0);
     }
 
+    // ------------------------------------------------------------------ the circuit is edited while it runs
+    // Moving wires / parts changes nothing for the simulation.  A changed parameter value is sent to the running
+    // Python session (time and state go on).  A changed structure (element added / deleted, wire connected or
+    // disconnected, other model) cannot be applied: the panel offers "Restart" and restarts by itself after 2 s.
+    var AUTO_RESTART_MS = 2000, editObs = null, editTimer = 0, restartTimer = 0, baseline = null, lastOpts = null, structPending = false;
+    function parseCode(code) {
+        var params = {}, struct = [];
+        String(code).split('\n').forEach(function (l) {
+            var m = /^\s*(\w+)\.setParams\("(.*)"\);?\s*$/.exec(l);
+            if (m) params[m[1]] = m[2].trim().split(/\s+/).filter(Boolean).sort().join(' ');
+            else if (l.trim()) struct.push(l.trim());
+        });
+        return { struct: struct.join('\n'), params: params };
+    }
+    function readCircuit() {          // generating the code can touch the drawing: do not watch ourselves
+        var sym = document.getElementById('sym'), code = null;
+        if (editObs) editObs.disconnect();
+        try { code = generateCodePyofCircuit(); } catch (e) { code = null; }
+        if (editObs && sym) { editObs.takeRecords(); observeEdits(sym); }
+        return code === null ? null : parseCode(code);
+    }
+    function observeEdits(sym) {
+        editObs.observe(sym, { childList: true, subtree: true, characterData: true, attributes: true,
+            attributeFilter: ['points', 'transform', 'paramvalue', 'paramname', 'ref', 'sref', 'netid', 'netId', 'symbol', 'd'] });
+    }
+    function notifyStructure(on) { structPending = on; if (typeof api.onStructure === 'function') { try { api.onStructure(on, AUTO_RESTART_MS); } catch (e) {} } }
+    function checkEdits() {
+        editTimer = 0;
+        if (!active || !baseline) return;
+        var now = readCircuit(); if (!now) return;
+        if (now.struct !== baseline.struct) {
+            if (!structPending) notifyStructure(true);
+            if (restartTimer) clearTimeout(restartTimer);
+            restartTimer = setTimeout(function () { restartTimer = 0; if (active && structPending) api.restart(); }, AUTO_RESTART_MS);
+            return;
+        }
+        if (structPending) { notifyStructure(false); if (restartTimer) { clearTimeout(restartTimer); restartTimer = 0; } }   // edit undone
+        Object.keys(now.params).forEach(function (el) {
+            if (now.params[el] !== baseline.params[el]) {
+                var text = now.params[el];
+                baseline.params[el] = text;
+                cmd({ cmd: 'setparams', element: el, text: text });
+                log('Parameters of ' + el + ' changed: ' + text, 'info');
+            }
+        });
+    }
+    function watchEdits(code) {
+        unwatchEdits();
+        baseline = parseCode(code);
+        var sym = document.getElementById('sym'); if (!sym || typeof MutationObserver === 'undefined') return;
+        editObs = new MutationObserver(function () {
+            if (editTimer) clearTimeout(editTimer);
+            editTimer = setTimeout(checkEdits, 250);
+        });
+        observeEdits(sym);
+    }
+    function unwatchEdits() {
+        if (editObs) { editObs.disconnect(); editObs = null; }
+        if (editTimer) { clearTimeout(editTimer); editTimer = 0; }
+        if (restartTimer) { clearTimeout(restartTimer); restartTimer = 0; }
+        baseline = null;
+        if (structPending) notifyStructure(false);
+    }
+    api.restart = function () {
+        var o = lastOpts; if (!o) return;
+        if (restartTimer) { clearTimeout(restartTimer); restartTimer = 0; }
+        stop(); start(o);
+    };
+
     // ------------------------------------------------------------------ control
     function start(opts) {
         opts = opts || {};
@@ -94,7 +163,7 @@ var liveBridge = (function () {
             outputs: ch, widgets: wc.widgets, currents: liveCurrent.isEnabled()
         };
         if (opts.stop) config.stop = opts.stop;
-        session++; active = true; inputsSent = false;
+        session++; active = true; inputsSent = false; lastOpts = opts;
         try { liveScope.clear(); } catch (e) {}
         try { liveProbe.begin(); } catch (e) {}
         gotCurrents = false;
@@ -102,6 +171,7 @@ var liveBridge = (function () {
         liveWidgetRT.demo = false;
         liveWidgetRT.start();
         liveWidgetRT.onInput = function (ref, value) { if (active) post({ type: 'liveSend', cmd: { cmd: 'input', ref: ref, value: value } }); };
+        watchEdits(code);
         setState('starting');
         if (!post({ type: 'liveStart', code: code, config: config })) { active = false; setState('idle'); return false; }
         return true;
@@ -113,7 +183,7 @@ var liveBridge = (function () {
     function setRate(r) { cmd({ cmd: 'rate', value: r }); }
     function stop() {
         if (!active) return;
-        active = false; post({ type: 'liveStop' });
+        active = false; unwatchEdits(); post({ type: 'liveStop' });
         try { liveProbe.end(); } catch (e) {}
         try { liveCurrent.end(); } catch (e) {}
         liveWidgetRT.onInput = null; liveWidgetRT.demo = true; liveWidgetRT.stop();
@@ -150,8 +220,8 @@ var liveBridge = (function () {
             }
             case 'status': setState(ev.state === 'paused' ? 'paused' : 'running', { t: ev.t, speed: ev.speed, late: ev.late }); break;
             case 'log': log(ev.message, ev.level); break;
-            case 'error': try { liveProbe.end(); } catch (e) {} try { liveCurrent.end(); } catch (e) {} log(ev.message + (ev.line ? ' (line ' + ev.line + ')' : ''), 'error'); active = false; liveWidgetRT.onInput = null; liveWidgetRT.demo = true; liveWidgetRT.stop(); setState('error', { message: ev.message }); break;
-            case 'end': try { liveProbe.end(); } catch (e) {} try { liveCurrent.end(); } catch (e) {} active = false; liveWidgetRT.onInput = null; liveWidgetRT.demo = true; liveWidgetRT.stop(); setState('idle', { t: ev.t }); break;
+            case 'error': unwatchEdits(); try { liveProbe.end(); } catch (e) {} try { liveCurrent.end(); } catch (e) {} log(ev.message + (ev.line ? ' (line ' + ev.line + ')' : ''), 'error'); active = false; liveWidgetRT.onInput = null; liveWidgetRT.demo = true; liveWidgetRT.stop(); setState('error', { message: ev.message }); break;
+            case 'end': unwatchEdits(); try { liveProbe.end(); } catch (e) {} try { liveCurrent.end(); } catch (e) {} active = false; liveWidgetRT.onInput = null; liveWidgetRT.demo = true; liveWidgetRT.stop(); setState('idle', { t: ev.t }); break;
         }
     }
     window.addEventListener('message', function (e) {
