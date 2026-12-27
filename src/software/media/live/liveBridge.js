@@ -100,7 +100,10 @@ var liveBridge = (function () {
         if (editObs) editObs.disconnect();
         try { code = generateCodePyofCircuit(); } catch (e) { code = null; }
         if (editObs && sym) { editObs.takeRecords(); observeEdits(sym); }
-        return code === null ? null : parseCode(code);
+        if (code === null) return null;
+        var r = parseCode(code);
+        try { r.struct += '\n#probes:' + liveProbe.signals().join(','); } catch (e) {}   // another signal of a probe = new output: restart
+        return r;
     }
     function observeEdits(sym) {
         editObs.observe(sym, { childList: true, subtree: true, characterData: true, attributes: true,
@@ -129,9 +132,16 @@ var liveBridge = (function () {
     }
     function watchEdits(code) {
         unwatchEdits();
-        baseline = parseCode(code);
+        baseline = parseCode(code); try { baseline.struct += '\n#probes:' + liveProbe.signals().join(','); } catch (e) {}
         var sym = document.getElementById('sym'); if (!sym || typeof MutationObserver === 'undefined') return;
-        editObs = new MutationObserver(function () {
+        editObs = new MutationObserver(function (recs) {
+            // the value text that the live probes write every frame is not an edit (it would keep the timer from ever firing)
+            var real = recs.some(function (r) {
+                var n = r.target && r.target.nodeType === 3 ? r.target.parentNode : r.target;
+                var pr = n && n.closest ? n.closest('[name="probe"]') : null;
+                return !(pr && liveProbe.isValueText(pr));
+            });
+            if (!real) return;
             if (editTimer) clearTimeout(editTimer);
             editTimer = setTimeout(checkEdits, 250);
         });

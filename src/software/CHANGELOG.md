@@ -5,6 +5,7 @@ All notable changes to PyAMS will be documented in this file.
 ## [1.2.0] - in development
 
 ### Fixed
+- Live Simulation: selecting another signal for a probe (e.g. D1.I to D1.V) while the simulation runs kept the old name and showed the old signal with the wrong unit. The change is now treated like a changed structure ("Circuit changed", automatic restart with the new output), and the new name is kept when the simulation stops. The value text that the probes write every frame no longer postpones the detection of edits.
 - Live Scope: the curves and the text were blurry after zooming the circuit page in. The scope is now redrawn at the new size whenever the page zoom changes.
 
 ### Added

@@ -132,6 +132,8 @@ var liveSimulation = (function () {
         function showState() {
             var run = panel.querySelector('[data-act="run"]');
             if (run) run.classList.toggle('on', liveBridge.isActive() ? liveBridge.state() === 'running' : liveScope.demo.isRunning());
+            var pz = panel.querySelector('[data-act="pause"]');
+            if (pz) pz.classList.toggle('paused', liveBridge.isActive() && liveBridge.state() === 'paused');
             showNote();
         }
         api.showState = showState;

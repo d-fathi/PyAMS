@@ -43,3 +43,4 @@
 #livePanel .lp-opts .lp-check input { width: auto; margin: 0; }
 #livePanel .lp-changed { font-size: 11px; background: #b45309; color: #fff; border-radius: 4px; padding: 4px 6px; display: flex; gap: 6px; align-items: center; justify-content: space-between; }
 #livePanel .lp-changed button { font-size: 11px; cursor: pointer; border: 1px solid #fff; background: transparent; color: #fff; border-radius: 3px; padding: 1px 6px; }
+#livePanel .lp-btn.paused { opacity: 1; background: #b45309; border-color: #f59e0b; color: #fff; }
