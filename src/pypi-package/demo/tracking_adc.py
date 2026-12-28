@@ -39,7 +39,7 @@ dac = DAC("q", "vdac", width=6)
 c = circuit()
 c.addElements({"VIN": vin, "CK": ck, "CMP": cmp_, "UD": ud, "DAC": dac})
 c.setOutPuts("clk", "up", "vin", "vdac", *["q[%d]" % i for i in range(6)])
-c.analysis(mode="tran", start=0, stop=200 * T, step=20e-9, adaptive=True, order=2, max_step=50e-9,progress=True)
+c.analysis(mode="tran", start=0, stop=200 * T, step=20e-9, adaptive=True, order=2, max_step=50e-9, progress=True)
 r = c.run()
 
 t = np.array(r["time"]); m = t > 50 * T              # after the lock-in

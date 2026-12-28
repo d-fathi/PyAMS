@@ -14,7 +14,7 @@
 </a>
 
  <a href="#News">
-    <img src="https://img.shields.io/badge/Version-1.1.2-blue" alt="v1.1.2">
+    <img src="https://img.shields.io/badge/Version-1.2.0-blue" alt="v1.2.0">
  </a>
   <a href="#Installation">
       <img src="https://img.shields.io/badge/Python->=3-blue" alt="Python 3+">

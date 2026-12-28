@@ -7,7 +7,7 @@ long_description = (HERE / "README.md").read_text(encoding="utf-8")
 
 setup(
     name="pyams_lib",
-    version="1.1.2",
+    version="1.2.0",
     author="Dhiabi.Fathi",
     author_email="dhiabi.fathi@gmail.com",
     maintainer="Dhiabi.Fathi",

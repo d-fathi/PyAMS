@@ -8,7 +8,7 @@
 
 from math import exp
 from pyams.lib import signal, model, param
-from pyams.lib import voltage, current
+from pyams.lib import voltage, current, explim
 from pyams.models.Resistor import Resistor
 
 # Core of the single-diode photovoltaic model (without Rs)----------------------
@@ -23,8 +23,7 @@ class _PVCore(model):
         self.Rsh = param(1e3, 'Ω', 'Shunt resistance')
 
     def analog(self):
-        x = min(self.V / self.Vt, 80.0)            # limits exp() during Newton iterations
-        self.I += self.I0 * (exp(x) - 1) + self.V / self.Rsh - self.Iph
+        self.I += self.I0 * (explim(self.V / self.Vt) - 1) + self.V / self.Rsh - self.Iph   # no overflow in Newton
 
 # Photovoltaic cell / module (single-diode model)-------------------------------
 class PVCell(model):
@@ -54,7 +53,7 @@ class PVCell(model):
         Isc_ref (A)    : short-circuit current at (Gref, Tref).
         Voc_ref (V)    : open-circuit voltage at (Gref, Tref) of the whole string.
         Ns             : number of cells in series.
-        n              : diode ideality factor.
+        n_id           : diode ideality factor.
         Rs, Rsh (Ω)    : series and shunt resistance of the whole string.
         Ki      (A/K)  : temperature coefficient of the short-circuit current.
         Eg      (eV)   : band-gap energy (1.12 for silicon).

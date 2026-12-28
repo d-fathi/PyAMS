@@ -29,7 +29,7 @@ class Diode(model):
 
     Methods:
         analog(): Defines the diode behavior using the Shockley equation:
-                  I = Iss * (exp(V / (n * Vt)) - 1)
+                  I = Iss * (exp(V / (n * Vt)) - 1)     (exp continued linearly above V/(n*Vt) = 40)
     """
     def __init__(self, p, n):
         # Signals declarations------------------------------------------------

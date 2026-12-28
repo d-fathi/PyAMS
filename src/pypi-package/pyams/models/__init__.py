@@ -1,6 +1,9 @@
 from .Resistor import Resistor
 from .Switch import Switch
 from .SwitchV import SwitchV
+from .SwitchI import SwitchI
+from .SwitchSPST import SwitchSPST
+from .SwitchSPDT import SwitchSPDT
 from .Relay import Relay
 from .Combinational import (Multiplexer, Demultiplexer, Decoder, PriorityEncoder, MagnitudeComparator,
                             ParityGenerator, BinaryToGray, GrayToBinary, SevenSegmentDecoder)
@@ -24,12 +27,17 @@ from .LaplaceNDIV import LaplaceNDIV, LaplaceZPIV
 from .LaplaceNDVI import LaplaceNDVI, LaplaceZPVI
 from .DigitalClock import DigitalClock
 from .Gates import NOT, AND, OR, NAND, NOR, XOR, XNOR
+from .Gates3 import AND3, OR3, NAND3, NOR3
 from .Latches import SRLatch, DLatch
 from .FlipFlops import DFF, JKFF
 from .Counter import Counter
 from .ShiftRegister import ShiftRegister
 from .DAC import DAC
 from .ADC import ADC
+from .DAC_analog import DAC_analog
+from .ADC_analog import ADC_analog
+from .DAC_clocked import DAC_clocked
+from .ADC_clocked import ADC_clocked
 from .Transformer import Transformer
 from .SinVoltage import SinVoltage
 from .DCVoltage import DCVoltage
@@ -54,6 +62,7 @@ from .VCCS import VCCS
 from .CCVS import CCVS
 from .CCCS import CCCS
 from .Diode import Diode
+from .LED import LED
 from .DiodeBridge import DiodeBridge
 from .PVCell import PVCell
 from .Diac import Diac
@@ -70,16 +79,32 @@ from .OpAmp import OpAmp
 from .Comparator import Comparator
 from .Timer555 import Timer555
 
+from .Gain import Gain
+from .Integrator import Integrator
+from .Derivative import Derivative
+from .Sum import Sum, Sum3
+from .Mul import Mul, Mul3
+from .MathFunctions import Exp, Log, Log10, Sin, Cos, Tan, Atan, Tanh, Sqrt, Abs
+from .TransferFunction import TF1, TF2
+from .PID import PID
+from .Nonlinear import Saturation, Division, Pow
+from .Discontinuous import DeadZone, Sign, Min, Max
+from .StateBlocks import Delay, RateLimiter, SampleHold, Hysteresis
+from .BlockSources import Step, Ramp
+from .Converters import I2V, V2I
+from .Generators import Constant, Time, Sine, Cosine, Square, Sawtooth, Triangle, TanhStep
+
 __all__ = [
-    "Resistor", "Switch", "SwitchV", "Relay", "Multiplexer", "Demultiplexer", "Decoder", "PriorityEncoder", "MagnitudeComparator",
+    "Resistor", "Switch", "SwitchV", "SwitchI", "SwitchSPST", "SwitchSPDT", "Relay", "Multiplexer", "Demultiplexer", "Decoder", "PriorityEncoder", "MagnitudeComparator",
     "ParityGenerator", "BinaryToGray", "GrayToBinary", "SevenSegmentDecoder", "Adder", "Register", "TFF", "LFSR", "IdealSwitch", "Conductor", "VCVS", "VCCS", "CCVS", "CCCS",
     "Capacitor", "Inductor", "LaplaceND", "LaplaceZP", "LaplaceNDII", "LaplaceZPII",
     "LaplaceNDIV", "LaplaceZPIV", "LaplaceNDVI", "LaplaceZPVI",
     "DigitalClock", "NOT", "AND", "OR", "NAND", "NOR", "XOR", "XNOR", "SRLatch", "DLatch", "DFF", "JKFF",
-    "Counter", "ShiftRegister", "DAC", "ADC", "CapacitorIc", "InductorIc",
+    "Counter", "ShiftRegister", "DAC", "ADC", "DAC_analog", "ADC_analog", "DAC_clocked", "ADC_clocked", "CapacitorIc", "InductorIc",
     "NonlinearResistance", "Transformer", "SinVoltage", "DCVoltage", "ACVoltage", "ACCurrent",
     "TrapezoidVoltage", "DCCurrent", "SinCurrent", "ExpVoltage", "ExpCurrent", "PWLVoltage",
     "PWLCurrent", "TrapezoidCurrent", "TransmissionLine", "Diode", "DiodeBridge", "PVCell", "Diac", "ZenerDiode",
     "TunnelDiode", "Thyristor", "UJT", "BJT", "MOSFET", "MOSFET4",
     "JFET", "IGBT", "OpAmp", "Comparator", "Timer555",
+    "Gain", "Integrator", "Derivative", "Sum", "Sum3", "Mul", "Mul3", "Exp", "Log", "Log10", "Sin", "Cos", "Tan", "Atan", "Tanh", "Sqrt", "Abs", "TF1", "TF2", "PID", "Saturation", "Division", "Pow", "DeadZone", "Sign", "Min", "Max", "Delay", "RateLimiter", "SampleHold", "Hysteresis", "Step", "Ramp", "I2V", "V2I", "Constant", "Time", "Sine", "Cosine", "Square", "Sawtooth", "Triangle", "TanhStep",
 ]
