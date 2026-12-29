@@ -29,6 +29,9 @@ var liveProbe = (function () {
 
     api.owns = function (el) { return running && !!el._live; };
 
+    // true while the text of the probe is only the value written by the live simulation (its signal is unchanged)
+    api.isValueText = function (el) { return running && !!el._live && sigOf(el) === el._live.signal; };
+
     api.begin = function () {
         api.end();
         store = {};
@@ -47,7 +50,9 @@ var liveProbe = (function () {
         if (raf) { cancelAnimationFrame(raf); raf = 0; }
         live.forEach(function (p) {
             if (!p._live) return;
-            p.childNodes[2].textContent = p._live.pre;
+            // the signal was changed during the run: keep the new name (without a value), not the old text
+            var cur = sigOf(p);
+            p.childNodes[2].textContent = (cur === p._live.signal) ? p._live.pre : cur;
             delete p._live;
             structProbe(p);
         });
@@ -88,8 +93,9 @@ var liveProbe = (function () {
 
     function draw() {
         live.forEach(function (p) {
-            var L = p._live, a = store[L.signal];
+            var L = p._live, a = L && store[L.signal];
             if (!L || !a || !a.length) return;
+            if (sigOf(p) !== L.signal) return;      // the signal was changed during the run: wait for the restart
             var v = a[a.length - 1];
             p.childNodes[2].textContent = L.signal + '=' + (isDigital(p, a.slice(-20)) ? (v >= 0.5 ? '1' : '0') : probeValueText(v, unit(p)));
             structProbe(p);

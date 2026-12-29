@@ -2,6 +2,19 @@
 
 All notable changes to PyAMS will be documented in this file.
 
+## [1.2.0] - 2026-12-28
+
+### Added
+- **Editing the circuit while the Live Simulation runs**: moving wires or parts changes nothing; a changed parameter value (e.g. R) is sent to the running Python session and the time and the state go on; a changed structure (element added or deleted, wire connected or disconnected, other model, another signal of a probe) shows "Circuit changed" in the panel with a Restart now button and restarts automatically after 2 s.
+- **Current flow** option in the Live Simulation panel: animated dots show the direction and relative size of the current in every wire and pin (conventional current; the dots slow down as the current falls and stop below 1 µA). Saved with the circuit.
+- The Pause button of the Live panel is orange while the simulation is paused.
+- `on_step` callback for the transient analysis of the library: `circuit.analysis(mode='tran', ..., on_step=fn)` calls `fn(t, v, circuit)` after every accepted step; `circuit.set("Element.Parameter", value)` changes a parameter and `"stop"` ends the run early.
+- Symbols **Voltage Bar** and **Voltage Bar with Resistor** (library Source), with one pin, and the models `VoltageBar` (V(p) = Vdc relative to ground) and `VoltageBarR` (Vdc through a series resistance R, e.g. a pull-up).
+
+### Fixed
+- Live Scope: the curves and the text were blurry after zooming the circuit page in; the scope is now redrawn at the new size.
+- Live Simulation: selecting another signal for a probe while the simulation runs kept the old name and showed the old signal with the wrong unit.
+
 ## [1.1.0] - 2026-12-22
 
 ### Added

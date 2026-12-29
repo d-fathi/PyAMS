@@ -65,7 +65,9 @@
         "PWL Current.sym",
         "PWL Voltage.sym",
         "AC Voltage.sym",
-        "AC Current.sym"
+        "AC Current.sym",
+        "Voltage Bar.sym",
+        "Voltage Bar with Resistor.sym"
     ],
     "Analog ICs": [
         "OpAmp.sym",

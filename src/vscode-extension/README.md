@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.1.0-blue" alt="v1.1.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.2.0-blue" alt="v1.2.0"></a>
   <img src="https://img.shields.io/badge/VS%20Code-%3E%3D1.74-blue" alt="VS Code 1.74+">
   <img src="https://img.shields.io/badge/Python-%3E%3D3-blue" alt="Python 3+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/MIT-blue" alt="MIT"></a>
@@ -75,6 +75,8 @@ A model is a short Python class. Create it in your project, draw a symbol for it
 | `PyAMS: Stop recognising pyams.lib in the project's Python files` | removes it |
 
 ## News
+
+**v1.2.0.** Same changes as PyAMS software 1.2.0: editing the circuit while the Live Simulation runs, the Current flow option (animated dots), `on_step` / `circuit.set()` for the transient analysis, the Voltage Bar symbols and a sharp Live Scope after zooming.
 
 **v1.1.0.** Same changes as PyAMS software 1.1.0: seven new example circuits (Chua, Lorenz, Van der Pol, Lotka-Volterra, SIR, Thermostat, DC motor with PID), a better selection box for the Port and VCC Power symbols, "Magnitude [dB]" / "Phase [deg]" titles on the AC plot, fixes of the HTML box and a code editor with a visible cursor and new syntax colours.
 

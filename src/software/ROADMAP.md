@@ -2,11 +2,11 @@
 
 Plans, not promises: the order can change.
 
-## 1.2.0 - control from Python
+## 1.2.0 - control from Python (released 2026-12-28)
 
 - **Simulation callback** `on_step(t, v, circuit)` for transient analysis (done): called after each accepted time step, it can read the outputs, change parameters with `circuit.set(...)` (applied from the next step) and stop the run early.
-- Examples that use it (thermostat in Python, early stop) and a documentation page.
-- More to be decided.
+- **Live simulation**: editing the circuit while it runs, the Current flow option, and the Voltage Bar symbols (done).
+- Still to do (moved to the next releases): examples that use `on_step` (thermostat in Python, early stop) and a documentation page for it.
 
 ## 1.3.0 - microcontroller boards
 

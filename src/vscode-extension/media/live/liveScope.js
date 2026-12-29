@@ -165,6 +165,7 @@ var liveScope = (function () {
             canvas.setAttribute('class', 'liveScopeCanvas');
             fo.appendChild(canvas);
         }
+        watchZoom(elem);
         var st = states.get(elem);
         if (!st || st.canvas !== canvas) {
             st = { canvas: canvas, ctx: canvas.getContext('2d'), dirty: true, hold: null, frozen: false, k: 0 };
@@ -202,12 +203,22 @@ var liveScope = (function () {
         api.redraw(elem);
     };
 
+    // The page zoom only changes the viewBox of the svg: redraw the scopes then, so the bitmap
+    // gets the new physical size (otherwise it is stretched and looks blurry).
+    var watched = [];
+    function watchZoom(elem) {
+        var svg = elem.ownerSVGElement;
+        if (!svg || watched.indexOf(svg) >= 0 || typeof MutationObserver === 'undefined') return;
+        watched.push(svg);
+        new MutationObserver(markAll).observe(svg, { attributes: true, attributeFilter: ['viewBox', 'width', 'height'] });
+    }
+
     // bitmap size of the canvas: one pixel of the bitmap per physical pixel on the screen
     function fitBitmap(st) {
         var r = st.canvas.getBoundingClientRect();
         var k = (r.width > 0 && st.w > 0) ? r.width / st.w : 1;     // screen pixels per user unit (zoom of the page)
         var dpr = window.devicePixelRatio || 1;
-        var scale = Math.max(1, Math.min(4, Math.ceil(k * dpr * 10) / 10));
+        var scale = Math.max(1, Math.min(6, Math.ceil(k * dpr * 10) / 10));
         if (Math.abs(scale - st.k) < 0.01) return;
         st.k = scale;
         st.canvas.width = Math.round(st.w * scale);

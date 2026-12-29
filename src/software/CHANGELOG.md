@@ -2,13 +2,14 @@
 
 All notable changes to PyAMS will be documented in this file.
 
-## [1.2.0] - in development
+## [1.2.0] - 2026-12-28
 
 ### Fixed
 - Live Simulation: selecting another signal for a probe (e.g. D1.I to D1.V) while the simulation runs kept the old name and showed the old signal with the wrong unit. The change is now treated like a changed structure ("Circuit changed", automatic restart with the new output), and the new name is kept when the simulation stops. The value text that the probes write every frame no longer postpones the detection of edits.
 - Live Scope: the curves and the text were blurry after zooming the circuit page in. The scope is now redrawn at the new size whenever the page zoom changes.
 
 ### Added
+- Symbols **Voltage Bar** and **Voltage Bar with Resistor** (library Source), with one pin, and the models `VoltageBar` (V(p) = Vdc relative to ground) and `VoltageBarR` (Vdc through a series resistance R, e.g. a pull-up: I = (V - Vdc)/R).
 - **Editing the circuit while the Live Simulation runs**: moving wires or parts changes nothing; a changed parameter value (e.g. R) is sent to the running Python session (`setparams` command) and the time and the state go on; a changed structure (element added or deleted, wire connected or disconnected, other model) shows "Circuit changed" in the panel with a **Restart now** button and restarts automatically after 2 s.
 - **Current flow** option in the Live Simulation panel: animated dots show the direction and relative size of the current in every wire and pin (conventional current; wires with the same net name are treated as one node; follows wires and parts moved while the simulation runs; the dots slow down as the current falls and stop below 1 µA). Saved with the circuit (`livecurrent`). Python side: `currents` config/command and `currents` event in `liveSession.py`.
 - **`on_step` callback** for transient analysis: `circuit.analysis(mode='tran', ..., on_step=fn)` calls `fn(t, v, circuit)` after every accepted time step, with the output values `v`. It can change a parameter with the new **`circuit.set("Element.Parameter", value)`** (used from the next step; the original values are put back when the run ends) and can return `"stop"` to end the run early. Works with fixed and adaptive steps.

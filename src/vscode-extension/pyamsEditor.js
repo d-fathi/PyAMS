@@ -405,6 +405,7 @@ webviewPanel.onDidDispose(() => {
         const liveProbeJs = webview.asWebviewUri(vscode.Uri.joinPath(mediaPath, 'live', 'liveProbe.js'));
         const liveWidgetJs = webview.asWebviewUri(vscode.Uri.joinPath(mediaPath, 'live', 'liveWidget.js'));
         const liveWidgetRuntimeJs = webview.asWebviewUri(vscode.Uri.joinPath(mediaPath, 'live', 'liveWidgetRuntime.js'));
+        const liveCurrentJs = webview.asWebviewUri(vscode.Uri.joinPath(mediaPath, 'live', 'liveCurrent.js'));
         const liveBridgeJs = webview.asWebviewUri(vscode.Uri.joinPath(mediaPath, 'live', 'liveBridge.js'));
         const liveCss = webview.asWebviewUri(vscode.Uri.joinPath(mediaPath, 'live', 'liveSimulation.css'));
         const importCircuitJs = webview.asWebviewUri(vscode.Uri.joinPath(cadPath, 'importCircuit.js'));
@@ -543,6 +544,7 @@ webviewPanel.onDidDispose(() => {
     <script nonce="${nonce}" src="${liveProbeJs}"></script>
     <script nonce="${nonce}" src="${liveWidgetJs}"></script>
     <script nonce="${nonce}" src="${liveWidgetRuntimeJs}"></script>
+    <script nonce="${nonce}" src="${liveCurrentJs}"></script>
     <script nonce="${nonce}" src="${liveBridgeJs}"></script>
     <script nonce="${nonce}" src="${liveJs}"></script>
     <script nonce="${nonce}" src="${simulationJs}"></script>

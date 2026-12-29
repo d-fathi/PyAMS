@@ -42,6 +42,8 @@ var liveSimulation = (function () {
         if (!panel || !s) return;
         var st = panel.querySelector('#lpStep'), rt = panel.querySelector('#lpRate');
         if (s.step) st.value = s.step;
+        var cb = panel.querySelector('#lpCurrent');
+        if (cb) { cb.checked = (s.current === '1' || s.current === true); liveCurrent.setEnabled(cb.checked); }
         if (s.rate !== undefined && s.rate !== null && s.rate !== '') {
             var ok = Array.prototype.some.call(rt.options, function (o) { return o.value === String(s.rate); });
             if (ok) rt.value = String(s.rate);
@@ -55,10 +57,11 @@ var liveSimulation = (function () {
     api.getSettings = function () {
         if (!panel) return settings;
         var step = panel.querySelector('#lpStep').value.trim() || '1ms';
-        return { step: step, rate: panel.querySelector('#lpRate').value };
+        return { step: step, rate: panel.querySelector('#lpRate').value, current: panel.querySelector('#lpCurrent').checked ? '1' : '0' };
     };
     api.setSettings = function (s) {
-        settings = s && (s.step || s.rate) ? { step: s.step || '', rate: s.rate || '' } : null;
+        settings = s && (s.step || s.rate || s.current) ? { step: s.step || '', rate: s.rate || '', current: s.current || '' } : null;
+        if (!panel) liveCurrent.setEnabled(settings && settings.current === '1');
         applySettings(settings);
     };
 
@@ -78,12 +81,14 @@ var liveSimulation = (function () {
               '</div>' +
               '<div class="lp-switch" data-act="live" title="Re-run automatically when a control changes"><i></i><span>Live</span></div>' +
               '<div class="lp-opts" id="lpOpts">' +
+                '<label class="lp-check" title="Moving dots show the direction and the size of the current in the wires and the pins"><input id="lpCurrent" type="checkbox"> Current flow</label>' +
                 '<label>Step <input id="lpStep" type="text" value="1ms" size="6" title="Fixed circuit time step"></label>' +
                 '<label>Speed <select id="lpRate" title="Circuit seconds per real second">' +
                   '<option value="1" selected>Real time</option><option value="0.1">x 0.1</option><option value="0.01">x 0.01</option>' +
                   '<option value="0.001">x 0.001</option><option value="max">Max</option></select></label>' +
               '</div>' +
               '<div class="lp-status" id="lpStatus"></div>' +
+              '<div class="lp-changed" id="lpChanged" style="display:none"><span>Circuit changed - restarting...</span> <button type="button" id="lpRestart">Restart now</button></div>' +
               '<div class="lp-sec">Widgets</div>' +
               '<div class="lp-list" id="lpControls"></div>' +
               '<div class="lp-note" id="lpNote"></div>' +
@@ -111,6 +116,12 @@ var liveSimulation = (function () {
             var el = panel.querySelector('#lpStatus'); if (!el) return;
             el.textContent = t || ''; el.classList.toggle('err', !!err);
         }
+        liveBridge.onStructure = function (on, ms) {
+            var c = panel.querySelector('#lpChanged'); if (!c) return;
+            c.style.display = on ? '' : 'none';
+            if (on) c.firstChild.textContent = 'Circuit changed - restarting in ' + Math.round(ms / 1000) + ' s...';
+        };
+        panel.querySelector('#lpRestart').addEventListener('click', function () { liveBridge.restart(); });
         function showNote() {
             var n = panel.querySelector('#lpNote'), r = liveBridge.available();
             panel.querySelector('#lpBadge').textContent = r ? 'Python' : 'Demo';
@@ -121,6 +132,8 @@ var liveSimulation = (function () {
         function showState() {
             var run = panel.querySelector('[data-act="run"]');
             if (run) run.classList.toggle('on', liveBridge.isActive() ? liveBridge.state() === 'running' : liveScope.demo.isRunning());
+            var pz = panel.querySelector('[data-act="pause"]');
+            if (pz) pz.classList.toggle('paused', liveBridge.isActive() && liveBridge.state() === 'paused');
             showNote();
         }
         api.showState = showState;
@@ -131,10 +144,16 @@ var liveSimulation = (function () {
             else if (st === 'idle') setStatus('');
             showState();
         };
-        liveBridge.onLog = function (m, level) { if (level === 'error') setStatus(m, true); try { console.log('[live ' + level + '] ' + m); } catch (e) {} };
+        liveBridge.onLog = function (m, level) { if (level === 'error' || level === 'warn') setStatus(m, true); try { console.log('[live ' + level + '] ' + m); } catch (e) {} };
         function fmtT(t) { return t >= 1 ? t.toFixed(2) + ' s' : t >= 1e-3 ? (t * 1e3).toFixed(1) + ' ms' : (t * 1e6).toFixed(0) + ' us'; }
         panel.querySelector('#lpRate').addEventListener('change', function () { if (liveBridge.isActive()) liveBridge.setRate(rateValue()); settingsChanged(); });
         panel.querySelector('#lpStep').addEventListener('change', settingsChanged);
+        panel.querySelector('#lpCurrent').addEventListener('change', function () {
+            var on = this.checked;
+            liveCurrent.setEnabled(on);
+            if (liveBridge.isActive()) liveBridge.setCurrents(on);
+            settingsChanged();
+        });
         if (settings) applySettings(settings);
         showNote();
         panel.querySelectorAll('[data-act]').forEach(function (el) {

@@ -63,6 +63,8 @@ from .CCVS import CCVS
 from .CCCS import CCCS
 from .Diode import Diode
 from .LED import LED
+from .VoltageBar import VoltageBar
+from .VoltageBarR import VoltageBarR
 from .DiodeBridge import DiodeBridge
 from .Diac import Diac
 from .ZenerDiode import ZenerDiode
