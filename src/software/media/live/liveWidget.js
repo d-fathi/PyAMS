@@ -126,15 +126,17 @@ var liveWidget = (function () {
     function drawSegment(p, w, h, c) {
         var n = Math.max(1, Math.min(8, parseInt(c.digits) || 1));
         mk('rect', { x: 0, y: 0, width: w, height: h, rx: 3, fill: '#0b0f14', stroke: '#1f2937' }, p);
-        var str;
-        if (c.format === 'hex') {                              // 0..15 -> 0-9 A-F ; out of range -> blank
+        var str, bits = (c.format === 'seg');                  // 'seg': the value is a bit mask, bit0 = a ... bit6 = g, bit7 = dp (8 bits per digit)
+        if (bits) {
+            str = '';
+        } else if (c.format === 'hex') {                              // 0..15 -> 0-9 A-F ; out of range -> blank
             var iv = Math.round(num(c.value, 0));
             str = (iv < 0 || iv >= Math.pow(16, n)) ? null : iv.toString(16).toUpperCase();
         } else {
             var v = Math.max(0, Math.round(Math.abs(num(c.value, 0))));
             str = String(v);
         }
-        if (str !== null) { while (str.length < n) str = '0' + str; str = str.slice(-n); }
+        if (!bits && str !== null) { while (str.length < n) str = '0' + str; str = str.slice(-n); }
         var dw = w / n;
         for (var i = 0; i < n; i++) {
             var x0 = i * dw, t = Math.max(1.5, Math.min(dw, h) * 0.13), pad = t * 0.9 + 1, gap = t * 0.7;
@@ -145,13 +147,15 @@ var liveWidget = (function () {
                 d: [xl + gap, yb, xr - gap, yb], e: [xl, ym + gap / 2, xl, yb - gap], f: [xl, yt + gap, xl, ym - gap / 2],
                 g: [xl + gap, ym, xr - gap, ym]
             };
-            var lit = (str === null) ? '' : (SEG[str.charAt(i)] || '');
+            var mask = bits ? (Math.floor(Math.max(0, num(c.value, 0)) / Math.pow(256, n - 1 - i)) % 256) : 0;
+            var lit = bits ? 'abcdefg'.split('').filter(function (k, j) { return mask & (1 << j); }).join('')
+                           : ((str === null) ? '' : (SEG[str.charAt(i)] || ''));
             for (var k in segs) {
                 var s = segs[k];
                 mk('line', { x1: s[0], y1: s[1], x2: s[2], y2: s[3], stroke: lit.indexOf(k) >= 0 ? c.color : c.offColor,
                              'stroke-width': t, 'stroke-linecap': 'round' }, p);
             }
-            if (c.dp) mk('circle', { cx: x0 + dw - pad - t / 2, cy: yb, r: t * 0.6, fill: c.offColor }, p);
+            if (c.dp) mk('circle', { cx: x0 + dw - pad - t / 2, cy: yb, r: t * 0.6, fill: (bits && (mask & 128)) ? c.color : c.offColor }, p);
         }
     }
 
@@ -691,7 +695,7 @@ function liveWidgetSelect() {
             rows = [
                 { label: 'Digits', type: 'number', value: c.digits },
                 { label: 'Decimal point', type: 'dropdown', options: ['No', 'Yes'], value: yn(c.dp) },
-                { label: 'Format', type: 'dropdown', options: ['Decimal', 'Hex (0-15 = 0-F)'], value: c.format === 'hex' ? 'Hex (0-15 = 0-F)' : 'Decimal' },
+                { label: 'Format', type: 'dropdown', options: ['Decimal', 'Hex (0-15 = 0-F)', 'Segments (bit0 = a ... bit6 = g, bit7 = dp)'], value: c.format === 'hex' ? 'Hex (0-15 = 0-F)' : (c.format === 'seg' ? 'Segments (bit0 = a ... bit6 = g, bit7 = dp)' : 'Decimal') },
                 { label: 'On color', type: 'color', value: c.color, color: c.color },
                 { label: 'Off color', type: 'color', value: c.offColor, color: c.offColor },
                 { label: 'Preview value', type: 'number', value: c.value }
@@ -879,7 +883,7 @@ function modifiedLiveWidget() {
                 var n = Math.max(1, Math.min(8, Math.round(f(R[0].value, 1))));
                 if (n !== c.digits) { W.setLogicalSize(el, W.TYPES.segment.w * n, W.TYPES.segment.h); rebuild = true; }
                 c.digits = n; c.dp = R[1].value === 'Yes';
-                c.format = /^Hex/.test(R[2].value) ? 'hex' : 'dec';
+                c.format = /^Hex/.test(R[2].value) ? 'hex' : (/^Segments/.test(R[2].value) ? 'seg' : 'dec');
                 c.color = R[3].value; c.offColor = R[4].value; c.value = f(R[5].value, 0);
                 break; }
             case 'switch':

@@ -2,6 +2,12 @@
 
 All notable changes to PyAMS will be documented in this file.
 
+## [1.3.0] - in development
+
+### Added
+- Symbol **7-Segment Display** (library Digital) and the model `SevenSegment` (pins a ... g, common cathode on ground): a segment is lit when the voltage of its pin is above `Vth` (`Active = 0` for a low-active driver). It works in the Live simulation.
+- 7-segment widget: new format **Segments** (bit0 = a ... bit6 = g, bit7 = dp, 8 bits per digit), to light the segments one by one from a bit mask instead of showing a digit.
+
 ## [1.2.0] - 2026-12-28
 
 ### Fixed

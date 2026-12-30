@@ -63,6 +63,7 @@ from .CCVS import CCVS
 from .CCCS import CCCS
 from .Diode import Diode
 from .LED import LED
+from .SevenSegment import SevenSegment
 from .VoltageBar import VoltageBar
 from .VoltageBarR import VoltageBarR
 from .DiodeBridge import DiodeBridge
