@@ -114,6 +114,7 @@
         "Gray to Binary.sym",
         "Seven Segment Decoder.sym",
         "7-Segment Display.sym",
+        "7-Segment Display Digital.sym",
         "Adder.sym"
     ],
     "Control": [
