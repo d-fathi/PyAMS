@@ -130,7 +130,19 @@
         "LED Digital Red.sym",
         "LED Digital Blue.sym",
         "LED Digital Green.sym",
-        "LED Digital Yellow.sym"
+        "LED Digital Yellow.sym",
+        "LED Bar Digital 4 Red.sym",
+        "LED Bar Digital 4 Blue.sym",
+        "LED Bar Digital 4 Green.sym",
+        "LED Bar Digital 4 Yellow.sym",
+        "LED Bar Digital 8 Red.sym",
+        "LED Bar Digital 8 Blue.sym",
+        "LED Bar Digital 8 Green.sym",
+        "LED Bar Digital 8 Yellow.sym",
+        "LED Bar Digital 16 Red.sym",
+        "LED Bar Digital 16 Blue.sym",
+        "LED Bar Digital 16 Green.sym",
+        "LED Bar Digital 16 Yellow.sym"
     ],
     "Control": [
         "Gain.sym",

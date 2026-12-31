@@ -64,6 +64,9 @@ from .CCCS import CCCS
 from .Diode import Diode
 from .LED import LED
 from .LEDDigital import LEDDigital
+from .LEDBarDigital4 import LEDBarDigital4
+from .LEDBarDigital8 import LEDBarDigital8
+from .LEDBarDigital16 import LEDBarDigital16
 from .SevenSegmentAnalog import SevenSegmentAnalog
 from .SevenSegmentAnalogEnable import SevenSegmentAnalogEnable
 from .SevenSegment import SevenSegment
