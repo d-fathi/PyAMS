@@ -1,71 +1,50 @@
 #-------------------------------------------------------------------------------
-# Name:        SevenSegment (7-segment display, common cathode)
+# Name:        SevenSegment (7-segment display with digital inputs)
 # Author:      d.fathi
 # Created:     30/12/2026
 # Copyright:   (c) PyAMS
 # Licence:     free  "MIT"
 #-------------------------------------------------------------------------------
 
-from pyams.lib import signal, param, model
-from pyams.lib import voltage, current
+from pyams.lib import model, dsignal, param
 
 
 class SevenSegment(model):
     """
-    7-segment display with its segments a ... g driven by the voltage of their
-    pins (the common cathode is the ground node "0").  A segment is lit when
-    the voltage of its pin is above the threshold Vth (or below it when
-    Active = 0, for an active-low driver).  The pins draw (almost) no current.
+    7-segment display whose segments a ... g are digital inputs (dsignal, one
+    bit each), for example the outputs of SevenSegmentDecoder.  A segment is
+    lit when its bit is 1 (Active = 1) or 0 (Active = 0, common anode with a
+    low-active driver).
 
     live() writes the lit segments as a bit mask to the parameter val for the
     7-segment widget of the symbol (bit0 = a ... bit6 = g).
 
     Terminals: SevenSegment(a, b, c, d, e, f, g)
     Parameters:
-        Vth      threshold voltage of a segment (V)               1.5
-        Active   1: lit above Vth (common cathode);  0: lit below Vth   1
-        Rin      input resistance of every segment pin (ohm)      1e9
+        Active   1: lit when the bit is 1;  0: lit when the bit is 0       1
         val      bit mask of the lit segments (output for the widget)
     """
-    def __init__(self, a, b, c, d, e, f, g, n='0'):
-        self.Va = signal('in', voltage, a, n)
-        self.Vb = signal('in', voltage, b, n)
-        self.Vc = signal('in', voltage, c, n)
-        self.Vd = signal('in', voltage, d, n)
-        self.Ve = signal('in', voltage, e, n)
-        self.Vf = signal('in', voltage, f, n)
-        self.Vg = signal('in', voltage, g, n)
-        self.Ia = signal('out', current, a, n)
-        self.Ib = signal('out', current, b, n)
-        self.Ic = signal('out', current, c, n)
-        self.Id = signal('out', current, d, n)
-        self.Ie = signal('out', current, e, n)
-        self.If = signal('out', current, f, n)
-        self.Ig = signal('out', current, g, n)
-        self.Vth = param(1.5, 'V', 'Threshold voltage of a segment')
-        self.Active = param(1, '', '1: lit above Vth, 0: lit below Vth')
-        self.Rin = param(1.0e9, 'Ω', 'Input resistance of a segment pin')
+    def __init__(self, a, b, c, d, e, f, g):
+        self.A = dsignal('in', a)
+        self.B = dsignal('in', b)
+        self.C = dsignal('in', c)
+        self.D = dsignal('in', d)
+        self.E = dsignal('in', e)
+        self.F = dsignal('in', f)
+        self.G = dsignal('in', g)
+        self.Active = param(1, '', '1: lit when the bit is 1, 0: lit when the bit is 0')
         self.val = param(0.0, '', 'Lit segments as a bit mask (output for the widget)')
 
-    def analog(self):
-        # the pins draw only the tiny current of the input resistance Rin
-        self.Ia += self.Va / self.Rin
-        self.Ib += self.Vb / self.Rin
-        self.Ic += self.Vc / self.Rin
-        self.Id += self.Vd / self.Rin
-        self.Ie += self.Ve / self.Rin
-        self.If += self.Vf / self.Rin
-        self.Ig += self.Vg / self.Rin
+    def digital(self):
+        pass
 
     def live(self):
         """Called after every accepted step."""
         high = float(self.Active) >= 0.5
-        th = float(self.Vth)
+        bits = (int(self.A) & 1, int(self.B) & 1, int(self.C) & 1, int(self.D) & 1,
+                int(self.E) & 1, int(self.F) & 1, int(self.G) & 1)
         m = 0
-        vs = (self.Va * 1.0, self.Vb * 1.0, self.Vc * 1.0, self.Vd * 1.0,
-              self.Ve * 1.0, self.Vf * 1.0, self.Vg * 1.0)
-        for k, v in enumerate(vs):
-            v = float(v)
-            if (v >= th) == high:
+        for k, v in enumerate(bits):
+            if bool(v) == high:
                 m |= (1 << k)
         self.val = float(m)
