@@ -126,7 +126,11 @@
         "7-Segment Display Hex Green.sym",
         "7-Segment Display Hex Yellow.sym",
         "7-Segment Display Analog.sym",
-        "7-Segment Display Analog Enable.sym"
+        "7-Segment Display Analog Enable.sym",
+        "LED Digital Red.sym",
+        "LED Digital Blue.sym",
+        "LED Digital Green.sym",
+        "LED Digital Yellow.sym"
     ],
     "Control": [
         "Gain.sym",

@@ -6,6 +6,7 @@ All notable changes to PyAMS will be documented in this file.
 
 ### Added
 - New symbol library **Display** (folder `symbols/Display`) holding all the 7-segment displays below.
+- Symbols **LED Digital Red / Blue / Green / Yellow** (library Display) and the model `LEDDigital`: an LED with a digital input (dsignal) that lights up when the bit is 1 (`Active = 0` inverts it). Needs the Live simulation.
 - Symbol **7-Segment Display Analog** (library Display) and the model `SevenSegmentAnalog` (pins a ... g, common cathode on ground): a segment is lit when the voltage of its pin is above `Vth` (`Active = 0` for a low-active driver). It works in the Live simulation.
 - Symbol **7-Segment Display Analog Enable** (library Display) and the model `SevenSegmentAnalogEnable`: the analog display with an extra pin `en` that enables it (dark while `en` is below `Ven`; `EnActive = 0` inverts it).
 - Symbol **7-Segment Display** (library Display) and the model `SevenSegment`: the display with digital inputs (dsignal, one bit per segment a ... g, e.g. the outputs of Seven Segment Decoder; `Active = 0` lights a segment on 0).
