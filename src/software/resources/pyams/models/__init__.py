@@ -67,6 +67,10 @@ from .LEDDigital import LEDDigital
 from .LEDBarDigital4 import LEDBarDigital4
 from .LEDBarDigital8 import LEDBarDigital8
 from .LEDBarDigital16 import LEDBarDigital16
+from .LogicProbe import LogicProbe
+from .SevenSegmentBus2 import SevenSegmentBus2
+from .SevenSegmentBus4 import SevenSegmentBus4
+from .LEDBarAnalog10 import LEDBarAnalog10
 from .SevenSegmentAnalog import SevenSegmentAnalog
 from .SevenSegmentAnalogEnable import SevenSegmentAnalogEnable
 from .SevenSegment import SevenSegment
