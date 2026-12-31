@@ -6,6 +6,7 @@
         "Analog ICs",
         "Mixed-Signal",
         "Digital",
+        "Display",
         "Control",
         "Control/Math",
         "Control/Source"
@@ -113,7 +114,9 @@
         "Binary to Gray.sym",
         "Gray to Binary.sym",
         "Seven Segment Decoder.sym",
-        "7-Segment Display Analog.sym",
+        "Adder.sym"
+    ],
+    "Display": [
         "7-Segment Display.sym",
         "7-Segment Display Blue.sym",
         "7-Segment Display Green.sym",
@@ -122,7 +125,8 @@
         "7-Segment Display Hex Blue.sym",
         "7-Segment Display Hex Green.sym",
         "7-Segment Display Hex Yellow.sym",
-        "Adder.sym"
+        "7-Segment Display Analog.sym",
+        "7-Segment Display Analog Enable.sym"
     ],
     "Control": [
         "Gain.sym",
