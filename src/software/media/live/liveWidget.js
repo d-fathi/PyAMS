@@ -39,7 +39,7 @@ var liveWidget = (function () {
 
     function defaultCfg(type) {
         switch (type) {
-            case 'led':     return { label: '', scale: 1, offset: 0, activeLow: false, shape: 'circle', onColor: '#22c55e', offColor: '#3b4350', threshold: 0.5, value: 1 };
+            case 'led':     return { label: '', scale: 1, offset: 0, activeLow: false, shape: 'circle', onColor: '#22c55e', offColor: '#3b4350', threshold: 0.5, glow: false, glowSize: 4, value: 1 };
             case 'segment': return { label: '', scale: 1, offset: 0, format: 'dec', digits: 1, dp: false, color: '#ef4444', offColor: '#3a1c1c', bg: '#0b0f14', border: '#1f2937', value: 8 };
             case 'switch':  return { label: '', onValue: 1, offValue: 0, on: false, color: '#22c55e' };
             case 'button':  return { label: '', pressValue: 1, releaseValue: 0, color: '#3b82f6' };
@@ -113,6 +113,17 @@ var liveWidget = (function () {
         var on = isLit(c, c.value);
         var col = on ? c.onColor : c.offColor;
         var s = Math.max(4, Math.min(w, h)), cx = w / 2, cy = h / 2;
+        // glow when lit: a two-layer halo (drop-shadow) in the on colour and short light rays around the LED
+        var gl = on && c.glow, gs = num(c.glowSize, 4);
+        p.style.filter = (gl && gs > 0) ? 'drop-shadow(0 0 ' + (gs * 0.375) + 'px ' + col + ') drop-shadow(0 0 ' + gs + 'px ' + col + ')' : '';
+        if (gl) {
+            var r0 = (c.shape === 'square' ? s / 2 - 1 : s / 2 - 3) + 3.5, ln = Math.max(2.5, s * 0.26);
+            for (var a = 0; a < 8; a++) {
+                var an = a * Math.PI / 4 + Math.PI / 8, co = Math.cos(an), si = Math.sin(an);
+                mk('line', { x1: cx + co * r0, y1: cy + si * r0, x2: cx + co * (r0 + ln), y2: cy + si * (r0 + ln), stroke: col,
+                             'stroke-width': Math.max(1, s * 0.07), 'stroke-linecap': 'round', opacity: 0.9 }, p);
+            }
+        }
         if (c.shape === 'square') {
             if (on) mk('rect', { x: cx - s / 2 - 2, y: cy - s / 2 - 2, width: s + 4, height: s + 4, rx: 4, fill: col, opacity: 0.25 }, p);
             mk('rect', { x: cx - s / 2 + 2, y: cy - s / 2 + 2, width: s - 4, height: s - 4, rx: 3, fill: col, stroke: '#111827', 'stroke-width': 1.5 }, p);
@@ -689,7 +700,9 @@ function liveWidgetSelect() {
                 { label: 'Off color', type: 'color', value: c.offColor, color: c.offColor },
                 { label: 'Threshold', type: 'number', value: c.threshold },
                 { label: 'Active when', type: 'dropdown', options: ['High (value >= threshold)', 'Low (value < threshold)'], value: c.activeLow ? 'Low (value < threshold)' : 'High (value >= threshold)' },
-                { label: 'Preview value', type: 'number', value: c.value }
+                { label: 'Preview value', type: 'number', value: c.value },
+                { label: 'Glow when lit', type: 'dropdown', options: ['No', 'Yes'], value: yn(c.glow) },
+                { label: 'Glow size', type: 'number', value: (isFinite(parseFloat(c.glowSize)) ? parseFloat(c.glowSize) : 4) }
             ]; break;
         case 'segment':
             rows = [
@@ -880,6 +893,7 @@ function modifiedLiveWidget() {
                 c.shape = R[0].value === 'Square' ? 'square' : 'circle';
                 c.onColor = R[1].value; c.offColor = R[2].value;
                 c.threshold = f(R[3].value, 0.5); c.activeLow = /^Low/.test(R[4].value); c.value = f(R[5].value, 0);
+                c.glow = R[6].value === 'Yes'; c.glowSize = Math.max(0, f(R[7].value, 4));
                 break;
             case 'segment': {
                 var n = Math.max(1, Math.min(8, Math.round(f(R[0].value, 1))));
