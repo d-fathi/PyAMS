@@ -40,7 +40,7 @@ var liveWidget = (function () {
     function defaultCfg(type) {
         switch (type) {
             case 'led':     return { label: '', scale: 1, offset: 0, activeLow: false, shape: 'circle', onColor: '#22c55e', offColor: '#3b4350', threshold: 0.5, value: 1 };
-            case 'segment': return { label: '', scale: 1, offset: 0, format: 'dec', digits: 1, dp: false, color: '#ef4444', offColor: '#3a1c1c', value: 8 };
+            case 'segment': return { label: '', scale: 1, offset: 0, format: 'dec', digits: 1, dp: false, color: '#ef4444', offColor: '#3a1c1c', bg: '#0b0f14', border: '#1f2937', value: 8 };
             case 'switch':  return { label: '', onValue: 1, offValue: 0, on: false, color: '#22c55e' };
             case 'button':  return { label: '', pressValue: 1, releaseValue: 0, color: '#3b82f6' };
             case 'spst':    return { label: '', onValue: 1, offValue: 0, on: false, color: '#8b95a5', accent: '#22c55e', lineWidth: 0 };
@@ -125,7 +125,7 @@ var liveWidget = (function () {
 
     function drawSegment(p, w, h, c) {
         var n = Math.max(1, Math.min(8, parseInt(c.digits) || 1));
-        mk('rect', { x: 0, y: 0, width: w, height: h, rx: 3, fill: '#0b0f14', stroke: '#1f2937' }, p);
+        mk('rect', { x: 0, y: 0, width: w, height: h, rx: 3, fill: c.bg || '#0b0f14', stroke: c.border || '#1f2937' }, p);
         var str, bits = (c.format === 'seg');                  // 'seg': the value is a bit mask, bit0 = a ... bit6 = g, bit7 = dp (8 bits per digit)
         if (bits) {
             str = '';
@@ -698,6 +698,8 @@ function liveWidgetSelect() {
                 { label: 'Format', type: 'dropdown', options: ['Decimal', 'Hex (0-15 = 0-F)', 'Segments (bit0 = a ... bit6 = g, bit7 = dp)'], value: c.format === 'hex' ? 'Hex (0-15 = 0-F)' : (c.format === 'seg' ? 'Segments (bit0 = a ... bit6 = g, bit7 = dp)' : 'Decimal') },
                 { label: 'On color', type: 'color', value: c.color, color: c.color },
                 { label: 'Off color', type: 'color', value: c.offColor, color: c.offColor },
+                { label: 'Background', type: 'color', value: c.bg || '#0b0f14', color: c.bg || '#0b0f14' },
+                { label: 'Border color', type: 'color', value: c.border || '#1f2937', color: c.border || '#1f2937' },
                 { label: 'Preview value', type: 'number', value: c.value }
             ]; break;
         case 'switch':
@@ -884,7 +886,8 @@ function modifiedLiveWidget() {
                 if (n !== c.digits) { W.setLogicalSize(el, W.TYPES.segment.w * n, W.TYPES.segment.h); rebuild = true; }
                 c.digits = n; c.dp = R[1].value === 'Yes';
                 c.format = /^Hex/.test(R[2].value) ? 'hex' : (/^Segments/.test(R[2].value) ? 'seg' : 'dec');
-                c.color = R[3].value; c.offColor = R[4].value; c.value = f(R[5].value, 0);
+                c.color = R[3].value; c.offColor = R[4].value;
+                c.bg = R[5].value; c.border = R[6].value; c.value = f(R[7].value, 0);
                 break; }
             case 'switch':
                 c.onValue = f(R[0].value, 1); c.offValue = f(R[1].value, 0);
