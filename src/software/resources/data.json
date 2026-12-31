@@ -115,7 +115,13 @@
         "Seven Segment Decoder.sym",
         "7-Segment Display.sym",
         "7-Segment Display Digital.sym",
+        "7-Segment Display Digital Blue.sym",
+        "7-Segment Display Digital Green.sym",
+        "7-Segment Display Digital Yellow.sym",
         "7-Segment Display Hex.sym",
+        "7-Segment Display Hex Blue.sym",
+        "7-Segment Display Hex Green.sym",
+        "7-Segment Display Hex Yellow.sym",
         "Adder.sym"
     ],
     "Control": [
