@@ -65,6 +65,7 @@ from .Diode import Diode
 from .LED import LED
 from .SevenSegment import SevenSegment
 from .SevenSegmentDigital import SevenSegmentDigital
+from .SevenSegmentHex import SevenSegmentHex
 from .VoltageBar import VoltageBar
 from .VoltageBarR import VoltageBarR
 from .DiodeBridge import DiodeBridge

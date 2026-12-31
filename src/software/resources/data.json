@@ -115,6 +115,7 @@
         "Seven Segment Decoder.sym",
         "7-Segment Display.sym",
         "7-Segment Display Digital.sym",
+        "7-Segment Display Hex.sym",
         "Adder.sym"
     ],
     "Control": [
