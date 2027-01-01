@@ -109,9 +109,12 @@ var liveWidget = (function () {
     function isLit(c, v) { var t = num(c.threshold, 0.5); return c.activeLow ? num(v, 0) < t : num(v, 0) >= t; }
     var SEG = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', A: 'abcefg', B: 'cdefg', C: 'adef', D: 'bcdeg', E: 'adefg', F: 'aefg' };
 
+    // RGB LED: the value is a colour mask (bit0 = red, bit1 = green, bit2 = blue); 0 = off
+    var RGB_COLORS = ['', '#ff2a2a', '#22ff55', '#ffe000', '#2f5bff', '#ff33ff', '#22e8ff', '#ffffff'];
     function drawLed(p, w, h, c) {
         var on = isLit(c, c.value);
-        var col = on ? c.onColor : c.offColor;
+        if (c.rgb) on = (Math.round(num(c.value, 0)) & 7) > 0;
+        var col = on ? (c.rgb ? RGB_COLORS[Math.round(num(c.value, 0)) & 7] : c.onColor) : c.offColor;
         var s = Math.max(4, Math.min(w, h)), cx = w / 2, cy = h / 2;
         // glow when lit: a two-layer halo (drop-shadow) in the on colour and short light rays around the LED
         var gl = on && c.glow, gs = num(c.glowSize, 4);
@@ -702,7 +705,8 @@ function liveWidgetSelect() {
                 { label: 'Active when', type: 'dropdown', options: ['High (value >= threshold)', 'Low (value < threshold)'], value: c.activeLow ? 'Low (value < threshold)' : 'High (value >= threshold)' },
                 { label: 'Preview value', type: 'number', value: c.value },
                 { label: 'Glow when lit', type: 'dropdown', options: ['No', 'Yes'], value: yn(c.glow) },
-                { label: 'Glow size', type: 'number', value: (isFinite(parseFloat(c.glowSize)) ? parseFloat(c.glowSize) : 4) }
+                { label: 'Glow size', type: 'number', value: (isFinite(parseFloat(c.glowSize)) ? parseFloat(c.glowSize) : 4) },
+                { label: 'Color mode', type: 'dropdown', options: ['Single color', 'RGB (value = mask: 1 red, 2 green, 4 blue)'], value: c.rgb ? 'RGB (value = mask: 1 red, 2 green, 4 blue)' : 'Single color' }
             ]; break;
         case 'segment':
             rows = [
@@ -894,6 +898,7 @@ function modifiedLiveWidget() {
                 c.onColor = R[1].value; c.offColor = R[2].value;
                 c.threshold = f(R[3].value, 0.5); c.activeLow = /^Low/.test(R[4].value); c.value = f(R[5].value, 0);
                 c.glow = R[6].value === 'Yes'; c.glowSize = Math.max(0, f(R[7].value, 4));
+                c.rgb = /^RGB/.test(R[8].value);
                 break;
             case 'segment': {
                 var n = Math.max(1, Math.min(8, Math.round(f(R[0].value, 1))));

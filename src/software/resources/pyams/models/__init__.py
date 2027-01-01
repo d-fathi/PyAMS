@@ -71,6 +71,11 @@ from .LogicProbe import LogicProbe
 from .SevenSegmentBus2 import SevenSegmentBus2
 from .SevenSegmentBus4 import SevenSegmentBus4
 from .LEDBarAnalog10 import LEDBarAnalog10
+from .RGBLED import RGBLED
+from .Voltmeter import Voltmeter
+from .Ammeter import Ammeter
+from .SevenSegmentDP import SevenSegmentDP
+from .SevenSegmentDPEnable import SevenSegmentDPEnable
 from .SevenSegmentAnalog import SevenSegmentAnalog
 from .SevenSegmentAnalogEnable import SevenSegmentAnalogEnable
 from .SevenSegment import SevenSegment

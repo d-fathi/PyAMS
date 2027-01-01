@@ -164,7 +164,20 @@
         "LED Bar Analog 10 Blue.sym",
         "LED Bar Analog 10 Green.sym",
         "LED Bar Analog 10 Yellow.sym",
-        "LED Bar Analog 10 Multicolor.sym"
+        "LED Bar Analog 10 Multicolor.sym",
+        "RGB LED.sym",
+        "Voltmeter.sym",
+        "Voltmeter Horizontal.sym",
+        "Ammeter.sym",
+        "Ammeter Horizontal.sym",
+        "7-Segment Display DP Red.sym",
+        "7-Segment Display DP Blue.sym",
+        "7-Segment Display DP Green.sym",
+        "7-Segment Display DP Yellow.sym",
+        "7-Segment Display DP Enable Red.sym",
+        "7-Segment Display DP Enable Blue.sym",
+        "7-Segment Display DP Enable Green.sym",
+        "7-Segment Display DP Enable Yellow.sym"
     ],
     "Control": [
         "Gain.sym",
