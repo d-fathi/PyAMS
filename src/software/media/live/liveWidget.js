@@ -336,6 +336,11 @@ var liveWidget = (function () {
     function applyRT(type, c, rt) {
         var o = Object.assign({}, c);
         if (VALUE_TYPES[type]) o.value = rt.v;
+        if (type === 'gauge' || type === 'bar') {                  // range given by model parameters (Min / Max from param)
+            if (isFinite(rt.min)) o.min = rt.min;
+            if (isFinite(rt.max)) o.max = rt.max;
+            if (o.max <= o.min) o.max = o.min + 1;
+        }
         else if (TOGGLE[type]) o.on = !!rt.on;
         else if (MOMENTARY[type]) o.pressed = !!rt.pressed;
         return o;
@@ -478,10 +483,50 @@ var liveWidget = (function () {
         var M = getM(g), sw = isSwapped(M), la = sw ? ah : w, lb = sw ? w : ah;
         var cg = mk('g', { transform: 'translate(' + (w / 2) + ',' + (ah / 2) + ') matrix(' + M[0] + ',' + M[2] + ',' + M[1] + ',' + M[3] + ',0,0) translate(' + (-la / 2) + ',' + (-lb / 2) + ')' }, body);
         fn(cg, la, lb, c);
+        textLikeTextElement(cg, M, g, w, ah);
         if (lab) {
             var t = mk('text', { x: w / 2, y: h - 2, 'text-anchor': 'middle', 'font-size': 10, 'font-family': 'Arial, sans-serif', fill: '#9ca3af' }, body);
             t.textContent = lab;
         }
+    }
+
+    // The texts of a widget (the value of a gauge, bar, value display ...) follow the rule of the Text element of the
+    // symbol editor: Flip Horizontal / Flip Vertical only move the text (it is never mirrored) and Rotate turns it
+    // between horizontal (0 deg) and vertical (90 deg).  The content is drawn under the orientation matrix A, so
+    // every text gets A^-1 (its own orientation is then the one of the screen) followed by the rotation of the Text element.
+    function textLikeTextElement(cg, M, g, w, h) {
+        var swapped = isSwapped(M);
+        if (!swapped && M[0] === 1 && M[1] === 0 && M[2] === 0 && M[3] === 1) return;
+        var a = M[0], b = M[2], c = M[1], d = M[3], det = a * d - b * c;
+        if (!det) return;
+        var ia = d / det, ib = -b / det, ic = -c / det, id = a / det;          // A^-1 (svg matrix order a,b,c,d)
+        var t = swapped ? [ic, id, -ia, -ib] : [ia, ib, ic, id];               // A^-1 * R(90) when the content is turned
+        var T = cg.querySelectorAll('text');
+        for (var i = 0; i < T.length; i++) {
+            var x = num(T[i].getAttribute('x'), 0), y = num(T[i].getAttribute('y'), 0);
+            var tr = 'translate(' + x + ',' + y + ') matrix(' + t.join(',') + ',0,0) translate(' + (-x) + ',' + (-y) + ')';
+            T[i].setAttribute('transform', tr);
+            // after a flip or a rotation the text can leave the widget: move it back inside the box of the widget
+            var sh = shiftInside(T[i], g, w, h);
+            if (sh) T[i].setAttribute('transform', 'translate(' + (ia * sh[0] + ic * sh[1]) + ',' + (ib * sh[0] + id * sh[1]) + ') ' + tr);
+        }
+    }
+    // shift [dx, dy] (in the coordinates of the widget) that brings the text inside the box 0..w x 0..h (null = already inside)
+    function shiftInside(tx, g, w, h) {
+        try {
+            var bb = tx.getBBox(), m = g.getScreenCTM().inverse().multiply(tx.getScreenCTM());
+            var xs = [], ys = [];
+            [[bb.x, bb.y], [bb.x + bb.width, bb.y], [bb.x, bb.y + bb.height], [bb.x + bb.width, bb.y + bb.height]].forEach(function (q) {
+                xs.push(m.a * q[0] + m.c * q[1] + m.e); ys.push(m.b * q[0] + m.d * q[1] + m.f);
+            });
+            var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+            function fit(lo, hi, size) {
+                if (hi - lo >= size) return (size - (hi - lo)) / 2 - lo;        // larger than the box: centre it
+                return lo < 0 ? -lo : (hi > size ? size - hi : 0);
+            }
+            var dx = fit(x0, x1, w), dy = fit(y0, y1, h);
+            return (Math.abs(dx) > 0.01 || Math.abs(dy) > 0.01) ? [dx, dy] : null;
+        } catch (e) { return null; }
     }
 
     // orientation matrix [m11,m12,m21,m22] of the content (identity = as drawn); it follows the
@@ -789,7 +834,9 @@ function liveWidgetSelect() {
                 { label: 'Unit', type: 'text', value: c.unit || '' },
                 { label: 'Show value', type: 'dropdown', options: ['Yes', 'No'], value: yn(c.showValue !== false) },
                 { label: 'Color', type: 'color', value: c.color, color: c.color },
-                { label: 'Needle color', type: 'color', value: c.needleColor, color: c.needleColor }
+                { label: 'Needle color', type: 'color', value: c.needleColor, color: c.needleColor },
+                { label: 'Min from param', type: 'text', value: c.minParam || '' },
+                { label: 'Max from param', type: 'text', value: c.maxParam || '' }
             ]; break;
         case 'bar':
             rows = [
@@ -800,7 +847,9 @@ function liveWidgetSelect() {
                 { label: 'Show value', type: 'dropdown', options: ['No', 'Yes'], value: yn(c.showValue) },
                 { label: 'Decimals', type: 'number', value: c.decimals },
                 { label: 'Unit', type: 'text', value: c.unit || '' },
-                { label: 'Color', type: 'color', value: c.color, color: c.color }
+                { label: 'Color', type: 'color', value: c.color, color: c.color },
+                { label: 'Min from param', type: 'text', value: c.minParam || '' },
+                { label: 'Max from param', type: 'text', value: c.maxParam || '' }
             ]; break;
         case 'value':
             rows = [
@@ -943,6 +992,7 @@ function modifiedLiveWidget() {
                 c.value = f(R[2].value, c.min); c.decimals = Math.max(0, Math.min(6, Math.round(f(R[3].value, 1))));
                 c.unit = String(R[4].value || ''); c.showValue = R[5].value !== 'No';
                 c.color = R[6].value; c.needleColor = R[7].value;
+                c.minParam = String(R[8].value || '').trim(); c.maxParam = String(R[9].value || '').trim();
                 break;
             case 'bar': {
                 c.min = f(R[0].value, 0); c.max = f(R[1].value, 1); if (c.max <= c.min) c.max = c.min + 1;
@@ -954,6 +1004,7 @@ function modifiedLiveWidget() {
                 }
                 c.vertical = bv; c.showValue = R[4].value === 'Yes'; c.decimals = Math.max(0, Math.min(6, Math.round(f(R[5].value, 1))));
                 c.unit = String(R[6].value || ''); c.color = R[7].value;
+                c.minParam = String(R[8].value || '').trim(); c.maxParam = String(R[9].value || '').trim();
                 break; }
             case 'value':
                 c.value = f(R[0].value, 0); c.decimals = Math.max(0, Math.min(6, Math.round(f(R[1].value, 3))));

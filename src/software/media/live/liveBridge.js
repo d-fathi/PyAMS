@@ -73,6 +73,13 @@ var liveBridge = (function () {
             } else return;
             if (input) { var v = liveWidgetRT.valueOf(g); if (isFinite(v)) w.value = v; }
             out[ref] = w;
+            // a gauge or a bar whose range (Min / Max) comes from two parameters of the model
+            var wt = liveWidget.getType(g);
+            if (!input && (wt === 'gauge' || wt === 'bar')) {
+                var wc = liveWidget.getCfg(g);
+                if (wc.minParam) out[ref + '#min'] = { dir: 'out', element: el, kind: 'param', name: wc.minParam };
+                if (wc.maxParam) out[ref + '#max'] = { dir: 'out', element: el, kind: 'param', name: wc.maxParam };
+            }
         });
         return { widgets: out, warnings: warns };
     }

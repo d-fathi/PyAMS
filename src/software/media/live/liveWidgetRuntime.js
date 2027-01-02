@@ -50,6 +50,15 @@ var liveWidgetRT = (function () {
 
     // programmatic value (output, or remote change of an input)
     function setValue(ref, value) {
+        // "<widget>#min" / "<widget>#max": range of a gauge or a bar that comes from model parameters
+        var rng = (typeof ref === 'string') ? /^(.*)#(min|max)$/.exec(ref) : null;
+        if (rng) {
+            var gr = find(rng[1]); value = Number(value);
+            if (!gr || !isFinite(value)) return false;
+            var rr = gr.__rt || (gr.__rt = initial(gr)); rr[rng[2]] = value;
+            show(gr);
+            return true;
+        }
         var g = (typeof ref === 'string') ? find(ref) : ref; if (!g) return false;
         value = Number(value); if (!isFinite(value)) return false;
         var t = liveWidget.getType(g), c = liveWidget.getCfg(g), rt = g.__rt || (g.__rt = initial(g));
