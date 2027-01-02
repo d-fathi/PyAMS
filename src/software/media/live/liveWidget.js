@@ -49,7 +49,7 @@ var liveWidget = (function () {
             case 'pushsw':  return { label: '', pressValue: 1, releaseValue: 0, color: '#8b95a5', accent: '#22c55e' };
             case 'gauge':   return { label: '', min: 0, max: 5, value: 2.5, color: '#22c55e', needleColor: '#1f2937', decimals: 1, unit: 'V', showValue: true, scale: 1, offset: 0 };
             case 'bar':     return { label: '', min: 0, max: 5, value: 2.5, color: '#3b82f6', vertical: true, showValue: false, decimals: 1, unit: '', scale: 1, offset: 0 };
-            case 'value':   return { label: '', value: 1.234, decimals: 3, unit: 'V', color: '#22c55e', bg: '#0b0f14', scale: 1, offset: 0 };
+            case 'value':   return { label: '', value: 1.234, decimals: 3, unit: 'V', color: '#22c55e', bg: '#0b0f14', fontSize: 0, scale: 1, offset: 0 };
             case 'autosw':  return { label: '', contact: 'NO', threshold: 0.5, activeLow: false, color: '#374151', accent: '#22c55e', lineWidth: 0, actuator: true, value: 0, scale: 1, offset: 0 };
             case 'ats':     return { label: '', threshold: 0.5, activeLow: false, color: '#374151', accent: '#22c55e', lineWidth: 0, spacing: 0, actuator: true, value: 0, scale: 1, offset: 0 };
             case 'knob':    return { label: '', min: 0, max: 10, step: 0.1, value: 5, color: '#3b82f6' };
@@ -258,6 +258,7 @@ var liveWidget = (function () {
     function drawValue(p, w, h, c) {
         mk('rect', { x: 0.5, y: 0.5, width: w - 1, height: h - 1, rx: 3, fill: c.bg, stroke: '#1f2937' }, p);
         var s = fmtVal(c, c.value), fs = Math.max(8, Math.min(h * 0.62, (w - 8) / Math.max(3, s.length) / 0.6));
+        if (c.fontSize > 0) fs = c.fontSize;                       // size chosen in the settings (0 = automatic)
         var t = mk('text', { x: w - 5, y: h / 2 + fs * 0.35, 'text-anchor': 'end', 'font-size': fs, 'font-family': 'Consolas, monospace', fill: c.color }, p);
         t.textContent = s;
     }
@@ -857,7 +858,8 @@ function liveWidgetSelect() {
                 { label: 'Decimals', type: 'number', value: c.decimals },
                 { label: 'Unit', type: 'text', value: c.unit || '' },
                 { label: 'Color', type: 'color', value: c.color, color: c.color },
-                { label: 'Background', type: 'color', value: c.bg, color: c.bg }
+                { label: 'Background', type: 'color', value: c.bg, color: c.bg },
+                { label: 'Font size (0 = auto)', type: 'number', value: c.fontSize || 0 }
             ]; break;
         case 'knob':
             rows = [
@@ -1009,6 +1011,7 @@ function modifiedLiveWidget() {
             case 'value':
                 c.value = f(R[0].value, 0); c.decimals = Math.max(0, Math.min(6, Math.round(f(R[1].value, 3))));
                 c.unit = String(R[2].value || ''); c.color = R[3].value; c.bg = R[4].value;
+                c.fontSize = Math.max(0, Math.min(200, f(R[5].value, 0)));
                 break;
             case 'knob':
                 c.min = f(R[0].value, 0); c.max = f(R[1].value, 1); if (c.max <= c.min) c.max = c.min + 1;
