@@ -74,6 +74,8 @@ from .LEDBarAnalog10 import LEDBarAnalog10
 from .RGBLED import RGBLED
 from .Voltmeter import Voltmeter
 from .Ammeter import Ammeter
+from .VoltmeterAC import VoltmeterAC
+from .AmmeterAC import AmmeterAC
 from .SevenSegmentDP import SevenSegmentDP
 from .SevenSegmentDPEnable import SevenSegmentDPEnable
 from .SevenSegmentAnalog import SevenSegmentAnalog
